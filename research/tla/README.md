@@ -76,13 +76,11 @@ What the counterexamples show:
 
 ## Checks
 
-|                                           | checks                                                                                                                                                         |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Held under every reading                  | `Inv14a`, `Inv16`, `Inv16Scope`, `Inv17a2Permission`, `Inv17b`, `Prop17d`, `Inv17Phases`, `Inv19dDetermine`, `Inv19dAction`                                    |
-| Held except under `Q55` reset             | `Inv13d`, `Inv13dDuty`, `Prop17PhasesMonotone`                                                                                                                 |
-| Over an open question, both ways          | `Inv15aNotAhead`, `Inv17c`, `Inv19d1`, `Inv19d2` (`Q-31`); `Inv17a1` (`Q-57`); `Inv17a2TriggerReal`, `Prop17a2TriggerLag` (17(a)(ii)'s trigger)                |
-| Cross-rule, single-state                  | `InvPartition`, `InvRolesExclusive`, `Inv17a1Scope`, `Inv19aNoroles`, `TypeOK`                                                                                 |
-| Reachability, failing under every reading | the six `Never…` checks: an overtaking drawn out, head-on with action due, a give-way vessel due to act, phase 2 in a crossing, phase 3, close quarters in fog |
+|                                           | checks                                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Held under every reading                  | `Inv14a`, `Inv16`, `Inv16Scope`, `Inv17a2Permission`, `Inv17b`, `Prop17d`, `Inv17Phases`, `Inv19dDetermine`, `Inv19dAction` |
+| Cross-rule, single-state                  | `InvPartition`, `InvRolesExclusive`, `Inv17a1Scope`, `Inv19aNoroles`, `TypeOK`                                              |
+| Reachability, failing under every reading | the six `Never…` checks, each a state some check above reads                                                                |
 
 `Inv17a2Permission` and `Inv19dAction` are stated where no caveat reaches;
 where one does, they are `Inv17c` and `Inv19d1`/`Inv19d2`.

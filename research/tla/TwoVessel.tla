@@ -82,9 +82,9 @@ VARIABLES
   hist,           \* 13(d): hist[v], v is the overtaking vessel of this encounter
   ever,           \* ghost: v deemed overtaking at some state since the encounter began
   phase,          \* Rule 17: 0 never stand-on, then 1, 2, 3; one marker per vessel
-  acted,          \* v has taken avoiding action under Section II
+  acted,          \* v has taken lawful avoiding action under Section II
   r19,            \* Rule 19(d): "todo", then "nocq" or "cq", then "acted"
-  settling,       \* a turn was in progress when the stand-on role attached
+  settling,       \* settling[v]: a turn was in progress when v's stand-on role attached
   age             \* consecutive states the give-way vessel has been non-compliant, to 2
 
 vars == <<geo, fwd, stb, vis, admits, due, hist, ever, phase, acted, r19, settling, age>>
@@ -137,7 +137,7 @@ Breach14a(v, m) == Type = "head-on" /\ (m \in {"port", "ahead"} \/ (due /\ ~acte
 Breach16(v, m) == GiveWay(v) /\ due /\ ~acted[v] /\ m \notin Avoiding(v)
 Breach15aNotAhead(v, m) == Type = "crossing" /\ GiveWay(v) /\ m = "ahead" /\ Binding
 Breach17a1(v, m) ==
-  StandOn(v) /\ phase[v] = 1 /\ m \notin Holding /\ ~(Q57 = "steady" /\ settling)
+  StandOn(v) /\ phase[v] = 1 /\ m \notin Holding /\ ~(Q57 = "steady" /\ settling[v])
 \* Q-53, an exception: the only lawful departure in phase 2 avoids collision.
 Breach17a2(v, m) == StandOn(v) /\ phase[v] = 2 /\ m \notin Holding \cup Avoiding(v)
 Breach17b(v, m) == StandOn(v) /\ phase[v] = 3 /\ m \notin Avoiding(v)
@@ -162,7 +162,7 @@ Init ==
   /\ geo = Clear /\ fwd = None /\ stb = None
   /\ vis \in {"sight", "fog"} /\ admits \in BOOLEAN /\ due = FALSE
   /\ hist = None /\ ever = None /\ phase = [v \in V |-> 0]
-  /\ acted = None /\ r19 = [v \in V |-> "todo"] /\ settling = FALSE /\ age = 0
+  /\ acted = None /\ r19 = [v \in V |-> "todo"] /\ settling = None /\ age = 0
 
 (* One tick to the world (g, f, s, vi), the conditions (a, d) and whether *)
 (* collision can no longer be avoided by the give-way vessel alone (c),   *)
@@ -188,7 +188,10 @@ Tick(g, f, s, vi, a, d, c) ==
         ELSE IF c THEN {3}
         ELSE IF Trigger = "free" THEN {Max(p0[v], 1), Max(p0[v], 2)}
         ELSE {Max(p0[v], IF apparent THEN 2 ELSE 1)}
-      attaches == \E v \in V : RoleOf(v, g, vi, h) = "stand-on" /\ p0[v] = 0
+      \* The stand-on role is new to v this tick, whatever her phase.
+      Attaches(v) == RoleOf(v, g, vi, h) = "stand-on" /\ Role(v) # "stand-on"
+      Settles(v) ==
+        IF Attaches(v) THEN BOOLEAN ELSE {~fresh /\ vi = "sight" /\ settling[v]}
   IN /\ c => vi = "sight" /\ ~ends
      /\ geo' = g /\ vis' = vi
      /\ fwd' = IF vi = "sight" THEN SightFwd(g) ELSE f
@@ -199,7 +202,7 @@ Tick(g, f, s, vi, a, d, c) ==
      /\ phase' \in {p \in [V -> 0..3] : \A v \in V : p[v] \in Options(v)}
      /\ acted' = a2
      /\ r19' = IF inFog THEN r19 ELSE [v \in V |-> "todo"]
-     /\ settling' \in IF attaches THEN BOOLEAN ELSE {~fresh /\ vi = "sight" /\ settling}
+     /\ settling' \in {st \in [V -> BOOLEAN] : \A v \in V : st[v] \in Settles(v)}
      /\ age' = ag
 
 NewGeometry ==
@@ -214,12 +217,14 @@ Env == NewGeometry \/ NewVisibility \/ NewConditions
 Move(v) ==
   \E m \in Moves :
     /\ geo # Clear
-    /\ acted' = IF vis = "sight" /\ m \in Avoiding(v) THEN [acted EXCEPT ![v] = TRUE] ELSE acted
+    \* Only a lawful avoiding manoeuvre is 17(a)(ii)'s "appropriate action".
+    /\ acted' = IF vis = "sight" /\ m \in Avoiding(v) /\ Lawful(v, m)
+                THEN [acted EXCEPT ![v] = TRUE] ELSE acted
     /\ r19' \in CASE Fog /\ m = "plot" /\ r19[v] = "todo" ->
                        {[r19 EXCEPT ![v] = "cq"], [r19 EXCEPT ![v] = "nocq"]}
                   [] Fog /\ r19[v] = "cq" /\ m \in Avoiding(v) -> {[r19 EXCEPT ![v] = "acted"]}
                   [] OTHER -> {r19}
-    /\ settling' = (settling /\ ~(StandOn(v) /\ m \notin Holding))
+    /\ settling' = [settling EXCEPT ![v] = @ /\ ~(StandOn(v) /\ m \notin Holding)]
     /\ UNCHANGED <<geo, fwd, stb, vis, admits, due, hist, ever, phase, age>>
 
 Next == Env \/ \E v \in V : Move(v)
@@ -233,7 +238,7 @@ TypeOK ==
   /\ vis \in {"sight", "fog"} /\ admits \in BOOLEAN /\ due \in BOOLEAN
   /\ hist \in [V -> BOOLEAN] /\ ever \in [V -> BOOLEAN] /\ phase \in [V -> 0..3]
   /\ acted \in [V -> BOOLEAN] /\ r19 \in [V -> {"todo", "cq", "nocq", "acted"}]
-  /\ settling \in BOOLEAN /\ age \in 0..2
+  /\ settling \in [V -> BOOLEAN] /\ age \in 0..2
 
 InvPartition == vis = "sight" /\ geo # Clear => Type \in {"overtaking", "head-on", "crossing"}
 InvRolesExclusive == \A v \in V : Role(v) \in {"give-way", "stand-on"} => Role(Other(v)) # Role(v)
