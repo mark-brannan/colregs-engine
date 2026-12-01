@@ -60,19 +60,21 @@ check holds; each other run changes one.
 
 What the counterexamples show:
 
-- **`Q-31` binding.** Where the circumstances do not admit, a duty to act
-  meets a caveat forbidding the only avoiding manoeuvre: the give-way vessel
-  of a crossing whose only way clear crosses ahead (15(a)); in fog, a turn
-  to port for a vessel forward of the beam (19(d)(i)) or toward one abaft
-  it (19(d)(ii)). In phase 2 of a crossing, 17(c) leaves the stand-on
-  vessel holding on as the only lawful choice, and 17(a)(ii)'s permission
-  empty. `Inv17b` holds either way: 17(c) does not reach phase 3.
-- **`Q-55` reset.** Five states: an overtaking drawn onto the bow, fog, sight
-  regained, and the pair reads head-on. The reclassification 13(d) forbids
-  happens by way of the fog; the duty moves and the phase falls back.
-- **`Q-57`** and **`Trigger`** each show their options apart: a phase 1
-  departure that `steady` permits; phase 2 without non-compliance (`free`),
-  or at its first state (`perfect`).
+**`Q-31` binding.** Where the circumstances do not admit, a duty to act
+meets a caveat forbidding the only avoiding manoeuvre: the give-way vessel
+of a crossing whose only way clear crosses ahead (15(a)); in fog, a turn
+to port for a vessel forward of the beam (19(d)(i)) or toward one abaft
+it (19(d)(ii)). In phase 2 of a crossing, 17(c) leaves the stand-on
+vessel holding on as the only lawful choice, and 17(a)(ii)'s permission
+empty. `Inv17b` holds either way: 17(c) does not reach phase 3.
+
+**`Q-55` reset.** Five states: an overtaking drawn onto the bow, fog, sight
+regained, and the pair reads head-on. The reclassification 13(d) forbids
+happens by way of the fog; the duty moves and the phase falls back.
+
+**`Q-57`** and **`Trigger`** each show their options apart: a phase 1
+departure that `steady` permits; phase 2 without non-compliance (`free`),
+or at its first state (`perfect`).
 
 ## Checks
 
