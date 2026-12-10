@@ -798,7 +798,7 @@ async function partB(): Promise<void> {
     console.log(`merging ${tallies.length} Part B shard tallies`);
     return reduceEncounters(mergeEncounterTallies(tallies));
   }
-  printClusters();
+  if (shardArg === undefined) printClusters();
   const t = await partBWalk();
   if (shardArg !== undefined) {
     writeFileSync(outArg!, JSON.stringify(t));
