@@ -72,3 +72,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261117t121142z
 - The unified evaluate's hypotheses read her visibility both ways, good and restricted, apart from self's, so an entry that needs good visibility can be borne out by an in-sight signal. Undo: drop the visibility loop in HYPOTHESES ([#189](https://github.com/mark-brannan/colregs-engine/pull/189))
+
+### 20261210t152821z
+- Part B sized by projection per rel:overrides cluster (card's pencil default), each cluster partitioned at its own constants, pooled entries read in both frames Undo: revert ([#115](https://github.com/mark-brannan/colregs-engine/issues/115)) ([#192](https://github.com/mark-brannan/colregs-engine/pull/192))
