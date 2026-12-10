@@ -26,6 +26,7 @@ import {
   walkEncounters,
 } from '../research/conformance/walk-encounter';
 import { committedFindings, serializeIdMap } from '../research/conformance/ids';
+import { shardCoverage } from '../research/conformance/enumerate';
 import { describeEncounter } from '../research/conformance/prose';
 
 const data = applicabilityJson as unknown as ApplicabilityData;
@@ -111,6 +112,26 @@ describe('a sharded walk', () => {
     expect(merged.clustersComplete).toEqual([...one.clustersComplete].sort());
     expect(merged.everApplied).toEqual(one.everApplied);
     expect(merged.findings).toEqual(one.findings);
+  });
+
+  it('composes shards of different moduli, as Part A does', () => {
+    for (const c of small) {
+      const ordinals = (shard?: { index: number; of: number }) =>
+        [...enumerateSituationsIndexed(c.data, c.axes, shard)].map((p) => p.ordinal).sort();
+      const mixed = [
+        ...ordinals({ index: 0, of: 2 }),
+        ...ordinals({ index: 1, of: 4 }),
+        ...ordinals({ index: 3, of: 4 }),
+      ].sort();
+      expect(mixed, c.ids[0]).toEqual(ordinals());
+    }
+  });
+
+  it('knows a merge short of the whole space from one that covers it', () => {
+    const tallies = [0, 1, 2].map((index) => walkEncounters(small, { shard: { index, of: 3 } }));
+    expect(shardCoverage(mergeEncounterTallies(tallies).shards).complete).toBe(true);
+    expect(shardCoverage(mergeEncounterTallies(tallies.slice(0, 2)).shards).complete).toBe(false);
+    expect(walkEncounters(small, { sample: 2 }).shards).toEqual([]);
   });
 
   it('marks a sampled cluster as not walked whole', () => {

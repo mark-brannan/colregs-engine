@@ -24,6 +24,7 @@ import {
   type SituationCluster,
 } from './enumerate-situation.js';
 import { ENCOUNTER_CATEGORIES, referenceEncounter } from './reference-encounter.js';
+import type { Shard } from './enumerate.js';
 import { findingKey, type FindingGroup } from './walk.js';
 
 const data = applicabilityJson as unknown as ApplicabilityData;
@@ -45,8 +46,12 @@ export type EncounterFinding = FindingGroup & { sampleSituation?: Situation };
 export interface EncounterTally {
   /** Situations walked. */
   n: number;
-  /** Clusters walked whole; a sample walks none whole. */
+  /** Clusters whose share in this tally's shards was walked whole; a sample
+   * stops short of every cluster larger than it. */
   clustersComplete: string[];
+  /** The shards walked; empty for a sample. A merge knows from these, as
+   * Part A's does, whether it has the whole space. */
+  shards: Shard[];
   wallMs: number;
   /** Situations the harness could not check: the door refused one the
    * enumerator built, or a reader threw. Any of these fails the run. */
@@ -66,6 +71,7 @@ export function emptyEncounterTally(): EncounterTally {
   return {
     n: 0,
     clustersComplete: [],
+    shards: [],
     wallMs: 0,
     harnessErrors: 0,
     appliedMismatches: 0,
@@ -126,7 +132,7 @@ export interface EncounterWalkOptions {
   /** Walk only the first `sample` situations of each cluster. */
   sample?: number;
   /** Walk only shard `index` of `of` of each cluster (enumerateSituationsIndexed). */
-  shard?: { index: number; of: number };
+  shard?: Shard;
 }
 
 /**
@@ -169,6 +175,7 @@ export function walkEncounters(
   if (!Number.isSafeInteger(offset)) throw new Error('Part B ordinals overflow a safe integer');
 
   t.wallMs = Date.now() - t0;
+  t.shards = opts.sample === undefined ? [opts.shard ?? { index: 0, of: 1 }] : [];
   t.everApplied = [...everApplied].sort();
   t.modalityByBranchTaken = Object.fromEntries(
     [...branchTaken].map(([id, s]) => [id, [...s].sort((a, b) => a - b)]),
@@ -375,6 +382,7 @@ export function mergeEncounterTallies(tallies: EncounterTally[]): EncounterTally
   const complete = new Map<string, number>();
   for (const t of tallies) {
     out.n += t.n;
+    out.shards.push(...(t.shards ?? []));
     out.wallMs = Math.max(out.wallMs, t.wallMs);
     out.harnessErrors += t.harnessErrors;
     out.appliedMismatches += t.appliedMismatches;
@@ -404,7 +412,8 @@ export function mergeEncounterTallies(tallies: EncounterTally[]): EncounterTally
       branchTaken.set(id, s);
     }
   }
-  // A cluster is whole only when every shard walked its share of it whole.
+  // A cluster is whole only when every shard walked its share of it whole;
+  // whether the shards make up the space is `shardCoverage`'s to say.
   out.clustersComplete = [...complete]
     .filter(([, n]) => n === tallies.length)
     .map(([id]) => id)

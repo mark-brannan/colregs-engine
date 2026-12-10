@@ -604,13 +604,17 @@ export function* enumerateSituations(
   for (const { situation } of enumerateSituationsIndexed(data, axes)) yield situation;
 }
 
+/** The prefixes a sharded walk deals out: the subtrees at the first depth
+ * with at least this many, whatever the shard count, so that shards of any
+ * moduli compose as residues of one count, as Part A's do. */
+const SHARD_PREFIXES = 4096;
+
 /**
  * The same stream, each situation with its mixed-radix index over the
  * unpinned axes — the same index whichever shard walks it, and below
- * `situationUpperBound(axes)`. A shard `i/N` walks the subtrees whose prefix,
- * counted at the first depth with at least 64N of them, is `i` mod N: every
- * point falls in exactly one shard, and a shard never builds a point of
- * another's.
+ * `situationUpperBound(axes)`. A shard `i/N` walks the subtrees whose prefix
+ * number, counted in walk order at a fixed depth, is `i` mod N: every point
+ * falls in exactly one shard, and a shard never builds a point of another's.
  */
 export function* enumerateSituationsIndexed(
   data: ApplicabilityData,
@@ -621,7 +625,7 @@ export function* enumerateSituationsIndexed(
   const assignment: Assignment = new Map();
   const radix = axes.map((a) => a.values.length);
   let depth = 0;
-  for (let width = 1; depth < axes.length && width < 64 * shard.of; depth++) width *= radix[depth];
+  for (let width = 1; depth < axes.length && width < SHARD_PREFIXES; depth++) width *= radix[depth];
   let prefixes = 0;
 
   function* walk(i: number, index: number): Generator<{ situation: Situation; ordinal: number }> {
