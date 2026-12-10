@@ -601,13 +601,9 @@ export function appliedSignalsEntries(facts: FactRecord, opts: EvaluateOptions =
 // concession. Read from `entries`, never `chosen`: `chosen` is [] for 30(a)
 // under 27(b)(iv) but ["rule:30a"] under 30(d).
 //
-// The order is a sort key, not a pairwise rule (#140): each display maps to
-// a tuple of numbers and tuples compare lexicographically, so the order is
-// total and transitive whatever the data. A pairwise rule that only ranks
-// concessions sharing a base cannot be: a concession on one base ties two
-// on another that rank against each other, and the result then hangs on
-// enumeration order. The key ranks concessions on different bases
-// by the same specificity, so a chain like that sorts one way only.
+// The order is a sort key, not a pairwise rule (#140): tuples compare
+// lexicographically, so the order is total and transitive whatever the
+// data, and concessions on different bases rank by the same specificity.
 
 /** The bounds of one scalar gate, with the `not` arm already excluded. */
 interface ScalarGate {
