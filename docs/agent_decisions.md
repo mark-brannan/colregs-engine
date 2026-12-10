@@ -75,3 +75,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261210t152821z
 - Part B sized by projection per rel:overrides cluster (card's pencil default), each cluster partitioned at its own constants, pooled entries read in both frames Undo: revert ([#115](https://github.com/mark-brannan/colregs-engine/issues/115)) ([#192](https://github.com/mark-brannan/colregs-engine/pull/192))
+
+### 20261210t152839z
+- Default and --sample conformance runs include Part B, so the conformance-sample PR job covers it without a ci.yml edit; Part B walk in new walk-encounter.ts; unresolved-role finding grouped by positions and classification Undo: revert ([#192](https://github.com/mark-brannan/colregs-engine/pull/192))
