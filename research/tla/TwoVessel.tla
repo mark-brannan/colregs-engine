@@ -179,8 +179,10 @@ Tick(g, f, s, vi, a, d, c) ==
       d2 == ~ends /\ (d \/ (due /\ ~fresh))
       p0 == IF fresh THEN [v \in V |-> 0] ELSE phase
       nc == \E v \in V : RoleOf(v, g, vi, h) = "give-way" /\ d2 /\ ~a2[v]
+      \* The count carries only while the same vessel stays give-way.
+      same == \E v \in V : GiveWay(v) /\ due /\ ~acted[v] /\ RoleOf(v, g, vi, h) = "give-way"
       ag == IF Trigger # "lag" \/ ~nc THEN 0
-            ELSE IF fresh \/ ~Noncompliant THEN 1
+            ELSE IF fresh \/ ~same THEN 1
             ELSE IF age = 2 THEN 2 ELSE age + 1
       apparent == IF Trigger = "perfect" THEN nc ELSE ag = 2
       Options(v) ==
@@ -288,9 +290,10 @@ Inv19d2 == \A v \in V : Fog /\ ~fwd[v] => \E m \in Moves : Lawful(v, m)
 Inv17a1 == \A v \in V : StandOn(v) /\ phase[v] = 1 => ~Departs(v)
 \* INV-17a2-trigger: phase 2 comes only of real non-compliance ...
 Inv17a2TriggerReal == \A v \in V : StandOn(v) /\ phase[v] = 2 => due
-\* ... and never at the first state of it.
+\* ... and never at the first state of the other vessel's.
 Prop17a2TriggerLag ==
-  [][\A v \in V : phase[v] < 2 /\ phase'[v] = 2 /\ vis' = "sight" => Noncompliant]_vars
+  [][\A v \in V : phase[v] < 2 /\ phase'[v] = 2 /\ vis' = "sight"
+                  => GiveWay(Other(v)) /\ due /\ ~acted[Other(v)]]_vars
 
 (* Reachability: false under every reading, each naming a state some     *)
 (* check above reads, so that no check holds only because its antecedent  *)

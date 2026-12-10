@@ -12,7 +12,7 @@ npm run tla -- --only=Q55-reset   # one reading
 ```
 
 A reading is one TLC pass over the whole state space plus a pass per
-expected counterexample, on one worker: 10k to 105k distinct states, under
+expected counterexample, on one worker: 15k to 107k distinct states, under
 two minutes a reading, the counterexamples in seconds. Not in `npm test` and
 not in CI. TLC is `$TLA2TOOLS`, else `research/tla/.tools/tla2tools.jar`:
 
