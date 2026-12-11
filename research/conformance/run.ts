@@ -53,6 +53,7 @@ import {
   type IdMap,
 } from './ids.js';
 import { implausibleWalk } from './guards.js';
+import { parsePositiveIntFlag } from './flags.js';
 import { estimateSituations, overrideClusters } from './enumerate-situation.js';
 import {
   ENCOUNTER_CHECK_PREFIX,
@@ -172,7 +173,7 @@ const sampleArg = flag('sample');
 // Anything short of an explicit --full, --shard or --merge is a sample.
 const sampleSize =
   sampleArg !== undefined
-    ? Number(sampleArg)
+    ? parsePositiveIntFlag('sample', sampleArg)
     : full || shardArg !== undefined || mergeFiles !== undefined
       ? undefined
       : DEFAULT_SAMPLE;
@@ -186,14 +187,12 @@ function parseShard(s: string | undefined): Shard {
 const shard = parseShard(shardArg);
 const jobs =
   jobsArg !== undefined
-    ? Number(jobsArg)
+    ? parsePositiveIntFlag('jobs', jobsArg)
     : full
       ? Math.max(1, Math.floor(availableParallelism() / 2))
       : shardArg !== undefined
         ? availableParallelism()
         : 1;
-if (!Number.isInteger(jobs) || jobs < 1)
-  throw new Error(`--jobs wants a positive integer, got '${jobsArg}'`);
 // --full walks the space in PIECES parts; with --shard=i/N, only the N-th
 // of them congruent to i, so N must divide PIECES.
 const PIECES = 1024;
