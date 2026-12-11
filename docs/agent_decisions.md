@@ -81,3 +81,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261211t083004z
 - Under Q-55 reset, due resets with Section II state at every visibility change (the reviewer's first fix), so the ~fresh term in d2 bites as written Undo: keep due as an input that outlives the reset: drop ~fresh from d2, NewVisibility passes due; re-run Q55-reset ([#190](https://github.com/mark-brannan/colregs-engine/pull/190#discussion_r4751552537)) ([#190](https://github.com/mark-brannan/colregs-engine/pull/190))
+
+### 20261211t083021z
+- Inv16Scope dropped as a TLC check; INV-16-scope noted on Breach16 as holding by definition Undo: restore Inv16Scope in the spec, expectations.json and the README held row ([#190](https://github.com/mark-brannan/colregs-engine/pull/190#discussion_r4751553065)) ([#190](https://github.com/mark-brannan/colregs-engine/pull/190))
