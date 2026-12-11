@@ -5,6 +5,6 @@
             {"cmd": "ts-node", "script": "research/conformance/run.ts"},
             {"cmd": "bun", "script": "research/conformance/run.ts"},
             {"cmd": "deno", "script": "research/conformance/run.ts"}],
-  "cost": "the default sample is ~30 s on one core; --full is ~759M records, ~46 min on 16 cores",
+  "cost": "the default sample is ~55 s on one core; --full is ~759M records, ~46 min on 16 cores; --part-b --full is ~2.0e8 situations, ~1.6 h on 8 workers",
   "approve_label": "Run conformance",
-  "cheaper": "no flags (the default sample), --sample=N, or --jobs=N to lower the load of --full"}]}
+  "cheaper": "no flags (the default sample), --sample=N, --part-b --sample=N, or --jobs=N to lower the load of --full"}]}

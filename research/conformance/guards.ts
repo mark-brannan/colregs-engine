@@ -4,7 +4,6 @@
 // missing (run.ts's own imports would fail first, with a raw loader error).
 
 import { createRequire } from 'node:module';
-import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, sep } from 'node:path';
 
@@ -42,15 +41,6 @@ export function implausibleWalk(
     return `the walk produced 0 findings but ${committedFixtures} are committed`;
   }
   return undefined;
-}
-
-/** Committed FIND-nn.json fixtures in `dir`. */
-export function committedFixtureCount(dir: string): number {
-  try {
-    return readdirSync(dir).filter((n) => /^FIND-\d+\.json$/.test(n)).length;
-  } catch {
-    return 0;
-  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

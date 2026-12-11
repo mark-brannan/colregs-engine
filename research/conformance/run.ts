@@ -43,9 +43,25 @@ import {
 } from './enumerate.js';
 import { referenceAppliedEntries } from './reference.js';
 import { unresolvedCite } from './traceability.js';
-import { describeVessel } from './prose.js';
-import { allocateIds, parseIdMap, serializeIdMap, type Finding, type IdMap } from './ids.js';
-import { committedFixtureCount, implausibleWalk } from './guards.js';
+import { describeEncounter, describeVessel } from './prose.js';
+import {
+  allocateIds,
+  committedFindings,
+  parseIdMap,
+  serializeIdMap,
+  type Finding,
+  type IdMap,
+} from './ids.js';
+import { implausibleWalk } from './guards.js';
+import { estimateSituations, overrideClusters } from './enumerate-situation.js';
+import {
+  ENCOUNTER_CHECK_PREFIX,
+  encounterCoverageFindings,
+  mergeEncounterTallies,
+  walkEncounters,
+  type EncounterFinding,
+  type EncounterTally,
+} from './walk-encounter.js';
 import {
   byId,
   displayEntries,
@@ -93,10 +109,17 @@ function triageFor(f: Pick<FindingGroup, 'check' | 'groupKey'>): {
 // ---------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------
+/** A one-core sample's rate times the estimated count. README.md and
+ * .languette/ask-first.json say the same, so a re-measure changes all three. */
+const PART_B_FULL_COST = '~2.0e8 situations, ~13 core-hours: ~1.6 h on 8 workers';
+/** `--part-b --full` walks the space in this many pieces, kept as Part A's are. */
+const PART_B_PIECES = 64;
+
 const USAGE = `usage: npm run conformance -- [options]
 
-  (none)               same as --sample=100000: ~30 s on one core
-  --sample=N           the first N records per jurisdiction, in-process;
+  (none)               same as --sample=100000: ~55 s on one core
+  --sample=N           Part A's first N records per jurisdiction, then
+                       Part B's first N situations per cluster, in-process;
                        findings printed, register untouched
   --full               the whole fact space, then coverage and the
                        findings register
@@ -104,6 +127,12 @@ const USAGE = `usage: npm run conformance -- [options]
                        walked in 1024 pieces, each kept on finishing, so
                        a rerun after a stop walks only what's missing;
                        with --shard=i/N (N divides 1024), that slice only
+  --part-b             Part B alone: the situation space, one walk per
+                       rel:overrides cluster; with --full, every cluster
+                       whole, then coverage and the register
+                       cost of --part-b --full: ${PART_B_FULL_COST}
+                       walked in ${PART_B_PIECES} pieces, each kept on finishing,
+                       as --full's are; --shard and --merge as below
   --jobs=N             worker processes for --full (default: half the
                        cores, at nice 10) or --shard (default: every core)
   --shard=i/N --out=f  walk shard i of N into tally f; no register
@@ -131,6 +160,7 @@ function flag(name: string): string | undefined {
 }
 
 const full = args.includes('--full');
+const partBOnly = args.includes('--part-b');
 const shardArg = flag('shard');
 const outArg = flag('out');
 const jobsArg = flag('jobs');
@@ -169,8 +199,10 @@ if (!Number.isInteger(jobs) || jobs < 1)
 const PIECES = 1024;
 if (full && (sampleArg !== undefined || mergeFiles !== undefined))
   throw new Error('--full: drop --sample and --merge');
-if (full && PIECES % shard.of !== 0)
+if (full && !partBOnly && PIECES % shard.of !== 0)
   throw new Error(`--full --shard=i/N needs N to divide ${PIECES}`);
+if (full && partBOnly && shardArg !== undefined)
+  throw new Error('--part-b --full walks every cluster; --shard is for its workers');
 if (!full && shardArg !== undefined && outArg === undefined)
   throw new Error('--shard needs --out=<tally.json>');
 // A sample walks the first N records in order, which only one process can do.
@@ -189,7 +221,7 @@ if (undeclaredEnumValues.length > 0) {
   process.exitCode = 1;
 }
 
-if (mergeFiles === undefined) {
+if (mergeFiles === undefined && !partBOnly) {
   console.log(formatAxisTable(axes));
   const fullTotal = totalRecords(axes);
   console.log(
@@ -204,11 +236,18 @@ if (mergeFiles === undefined) {
 const children = new Set<ChildProcess>();
 
 /** Runs this script again as a child for one sub-shard, returning its tally. */
-function walkInChild(sub: Shard, out: string): Promise<Tally> {
+function walkInChild<T = Tally>(sub: Shard, out: string, phase: string[] = []): Promise<T> {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [...process.execArgv, SELF, `--shard=${sub.index}/${sub.of}`, `--out=${out}`, '--jobs=1'],
+      [
+        ...process.execArgv,
+        SELF,
+        ...phase,
+        `--shard=${sub.index}/${sub.of}`,
+        `--out=${out}`,
+        '--jobs=1',
+      ],
       { stdio: ['ignore', 'ignore', 'inherit'] },
     );
     children.add(child);
@@ -222,7 +261,7 @@ function walkInChild(sub: Shard, out: string): Promise<Tally> {
       if (code !== 0 && code !== 1)
         return reject(new Error(`shard ${sub.index}/${sub.of} exited ${code ?? signal}`));
       if (!existsSync(out)) return reject(new Error(`shard ${sub.index}/${sub.of} wrote no tally`));
-      resolve(JSON.parse(readFileSync(out, 'utf8')) as Tally);
+      resolve(JSON.parse(readFileSync(out, 'utf8')) as T);
     });
   });
 }
@@ -272,9 +311,21 @@ function clock(ms: number): string {
 
 const resumeCommand = `npm run conformance -- ${args.join(' ')}`;
 
-async function walkPieces(): Promise<void> {
-  const parts = PIECES / shard.of;
-  const pieces = Array.from({ length: parts }, (_, k) => subShard(shard, k, parts));
+/**
+ * Walks `pieces` on a pool of --jobs child processes, keeping each finished
+ * tally under .runs/<key>/ so a rerun walks only what's missing. A stop or a
+ * failed child reports what finished as partial and exits; otherwise the
+ * merged tally comes back.
+ */
+async function walkPool<T extends { wallMs: number }>(opts: {
+  pieces: Shard[];
+  file: (p: Shard) => string;
+  phase: string[];
+  label: string;
+  merge: (tallies: T[]) => T;
+  partial: (t: T, what: string) => void;
+}): Promise<T> {
+  const { pieces } = opts;
   const key = runKey();
   const dir = join(RUNS_DIR, key);
   // A run under any other key is stale by construction.
@@ -283,11 +334,11 @@ async function walkPieces(): Promise<void> {
   }
   mkdirSync(dir, { recursive: true });
   for (const name of readdirSync(dir)) if (name.endsWith('.tmp')) rmSync(join(dir, name));
-  const piecePath = (p: Shard) => join(dir, `piece-${p.index}.json`);
+  const piecePath = (p: Shard) => join(dir, opts.file(p));
   const todo = pieces.filter((p) => !existsSync(piecePath(p)));
   let done = pieces.length - todo.length;
   console.log(
-    `\n${pieces.length} pieces of ${PIECES}${shard.of > 1 ? ` (shard ${shard.index}/${shard.of})` : ''}, ` +
+    `\n${pieces.length} ${opts.label}, ` +
       `${done} already walked, in ${relative(process.cwd(), dir)}; ${todo.length} to walk on ${jobs} workers`,
   );
 
@@ -308,7 +359,7 @@ async function walkPieces(): Promise<void> {
       const p = todo[next++];
       const tmp = `${piecePath(p)}.tmp`;
       try {
-        await walkInChild(p, tmp);
+        await walkInChild<T>(p, tmp, opts.phase);
       } catch (e) {
         if (stopping === undefined && failure === undefined) {
           failure = e;
@@ -329,21 +380,31 @@ async function walkPieces(): Promise<void> {
   process.off('SIGTERM', stop);
 
   const finished = pieces.filter((p) => existsSync(piecePath(p)));
-  const t = mergeTallies(
-    finished.map((p) => JSON.parse(readFileSync(piecePath(p), 'utf8')) as Tally),
-  );
+  const t = opts.merge(finished.map((p) => JSON.parse(readFileSync(piecePath(p), 'utf8')) as T));
   t.wallMs = Date.now() - t0;
 
   if (stopping !== undefined || failure !== undefined) {
     if (failure !== undefined)
       console.error(`\n${failure instanceof Error ? failure.message : String(failure)}`);
-    if (finished.length > 0) reportPartial(t, `${finished.length}/${pieces.length} pieces walked`);
+    if (finished.length > 0) opts.partial(t, `${finished.length}/${pieces.length} pieces walked`);
     console.error(
       `\nstopped at ${finished.length}/${pieces.length} pieces; finished pieces kept. Resume with:\n  ${resumeCommand}`,
     );
     process.exit(stopping === 'SIGINT' ? 130 : stopping === 'SIGTERM' ? 143 : 1);
   }
+  return t;
+}
 
+async function walkPieces(): Promise<void> {
+  const parts = PIECES / shard.of;
+  const t = await walkPool<Tally>({
+    pieces: Array.from({ length: parts }, (_, k) => subShard(shard, k, parts)),
+    file: (p) => `piece-${p.index}.json`,
+    phase: [],
+    label: `pieces of ${PIECES}${shard.of > 1 ? ` (shard ${shard.index}/${shard.of})` : ''}`,
+    merge: mergeTallies,
+    partial: reportPartial,
+  });
   if (outArg !== undefined) writeFileSync(outArg, JSON.stringify(t));
   if (shard.of === 1) return reduce(t);
   printSummary(t);
@@ -480,6 +541,29 @@ function sortAndNumber(t: Tally): { findings: Finding[]; map: IdMap } {
   return allocateIds(Object.values(t.findings), readIdMap());
 }
 
+/** Part B's checks share the register with Part A's; a run of one phase
+ * carries the other's committed rows over unchanged. */
+const isEncounterCheck = (check: string): boolean => check.startsWith(ENCOUNTER_CHECK_PREFIX);
+
+/** This phase's findings numbered beside the other phase's committed ones,
+ * or an abort when the walk is implausible against this phase's own. */
+function numberWithCarried(
+  own: FindingGroup[],
+  walked: number,
+  ownPhase: (check: string) => boolean,
+): { findings: Finding[]; map: IdMap } {
+  const carried = committedFindings(FINDINGS_DIR, (c) => !ownPhase(c));
+  const committedOwn = committedFindings(FINDINGS_DIR, ownPhase).length;
+  const implausible = implausibleWalk(walked, own.length, committedOwn);
+  if (implausible) {
+    console.error(
+      `\nCONFORMANCE ABORTED: ${implausible}; research/conformance/findings/ left untouched.`,
+    );
+    process.exit(1);
+  }
+  return allocateIds([...own, ...carried], readIdMap());
+}
+
 // A ruling in triage.json for a (check, groupKey) that no longer matches any
 // finding this run produced means the finding was fixed, renamed, or the
 // harness stopped grouping it that way -- not that the ruling should be
@@ -550,9 +634,15 @@ function writeRegister(findings: Finding[], map: IdMap): boolean {
   if (!existsSync(REGISTER_PATH) || readFileSync(REGISTER_PATH, 'utf8') !== newRegister)
     stale = true;
   writeFileSync(REGISTER_PATH, newRegister);
-  for (const f of findings) {
+  for (const f of findings as (Finding & Pick<EncounterFinding, 'sampleSituation'>)[]) {
     const fixturePath = join(FINDINGS_DIR, `${f.id}.json`);
     const t = triageFor(f);
+    // A Part B witness is a situation; a Part B coverage finding has none.
+    const witness = isEncounterCheck(f.check)
+      ? f.sampleSituation
+        ? { situation: f.sampleSituation, prose: describeEncounter(f.sampleSituation) }
+        : {}
+      : { facts: f.sampleFacts, prose: describeVessel(f.sampleFacts) };
     const fixtureContent =
       JSON.stringify(
         {
@@ -563,8 +653,7 @@ function writeRegister(findings: Finding[], map: IdMap): boolean {
           records: f.count,
           status: t.status,
           note: t.note || undefined,
-          facts: f.sampleFacts,
-          prose: describeVessel(f.sampleFacts),
+          ...witness,
         },
         null,
         2,
@@ -616,14 +705,8 @@ function reduce(t: Tally) {
   coverageFindings(t);
   traceabilityFindings(t);
   replayFixtures();
-  const { findings, map } = sortAndNumber(t);
-  const implausible = implausibleWalk(t.n, findings.length, committedFixtureCount(FINDINGS_DIR));
-  if (implausible) {
-    console.error(
-      `\nCONFORMANCE ABORTED: ${implausible}; research/conformance/findings/ left untouched.`,
-    );
-    process.exit(1);
-  }
+  const partA = (c: string) => !isEncounterCheck(c);
+  const { findings, map } = numberWithCarried(Object.values(t.findings), t.n, partA);
   warnStaleTriage(findings);
   const stale = writeRegister(findings, map);
   if (stale) {
@@ -631,17 +714,160 @@ function reduce(t: Tally) {
       '\nfindings register was stale relative to this run: run `npm run conformance -- --full` and commit research/conformance/findings/.',
     );
   }
-  console.log(`\n${findings.length} distinct findings written to research/conformance/findings/`);
-  for (const f of findings) console.log(`  ${f.id}  [${f.check}]  n=${f.count}  ${f.description}`);
+  const own = findings.filter((f) => partA(f.check));
+  console.log(`\n${own.length} distinct Part A findings written to research/conformance/findings/`);
+  for (const f of own) console.log(`  ${f.id}  [${f.check}]  n=${f.count}  ${f.description}`);
   failOnMismatch(t);
   if (stale) process.exit(1);
   console.log('\nconformance run complete.');
 }
 
 // ---------------------------------------------------------------------
+// Part B: the situation space, one walk per rel:overrides cluster
+// (enumerate-situation.ts overrideClusters, README "Part B"). Its findings
+// are reported and registered; only a harness error fails the run.
+// ---------------------------------------------------------------------
+const clusters = overrideClusters(data);
+
+function printClusters() {
+  const estimate = clusters.reduce(
+    (n, c) => n + Math.round(estimateSituations(c.data, c.axes, 20_000)),
+    0,
+  );
+  const largest = clusters.reduce((a, c) => (c.ids.length > a.ids.length ? c : a));
+  console.log(
+    `\nPart B: ${clusters.length} rel:overrides clusters; the largest, ${largest.ids[0]}, ` +
+      `holds ${largest.ids.length} entries over ${largest.axes.length} axes; ` +
+      `~${estimate.toExponential(1)} situations in all (estimated)` +
+      (sampleSize !== undefined ? ` (sampling first ${sampleSize} per cluster)` : ''),
+  );
+}
+
+function printEncounterSummary(t: EncounterTally) {
+  console.log(
+    `\nprocessed ${t.n} situations in ${(t.wallMs / 1000).toFixed(1)}s wall ` +
+      `(${(t.n / Math.max(t.wallMs / 1000, 0.001)).toFixed(0)} situations/s)`,
+  );
+  console.log(`harness errors: ${t.harnessErrors}`);
+  console.log(`conformance, applied-set mismatches: ${t.appliedMismatches}`);
+  console.log(`conformance, modality mismatches: ${t.modalityMismatches}`);
+  console.log(`conformance, pooled-role mismatches: ${t.roleMismatches}`);
+  console.log(`both vessels give-way: ${t.bothGiveWay}`);
+  console.log(`both vessels stand-on: ${t.bothStandOn}`);
+  console.log(`in sight, risk asserted, no role: ${t.unresolved}`);
+}
+
+function listEncounterFindings(findings: EncounterFinding[], what: string) {
+  console.log(`\n${findings.length} distinct Part B findings ${what}`);
+  for (const f of findings) console.log(`  [${f.check}]  n=${f.count}  ${f.description}`);
+}
+
+function failOnHarnessError(t: EncounterTally) {
+  if (t.harnessErrors > 0) {
+    console.error(`\nPART B HARNESS ERRORS: ${t.harnessErrors} situations could not be checked.`);
+    process.exit(1);
+  }
+}
+
+function reportEncounterPartial(t: EncounterTally, what: string) {
+  printEncounterSummary(t);
+  listEncounterFindings(Object.values(t.findings), 'so far (partial)');
+  console.log(`\nPARTIAL RESULTS: ${what}. Coverage and the register are not written.`);
+}
+
+/** Part B's whole-space epilogue: coverage, then the register. Only sound
+ * when the shards partition the space and every cluster was walked whole. */
+function reduceEncounters(t: EncounterTally) {
+  const coverage = shardCoverage(t.shards);
+  const missing = clusters.filter((c) => !t.clustersComplete.includes(c.ids[0]));
+  if (!coverage.complete || missing.length > 0) {
+    reportEncounterPartial(
+      t,
+      coverage.complete
+        ? `${missing.length} clusters not walked whole`
+        : `the tallies cover ${coverage.detail}`,
+    );
+    process.exit(1);
+  }
+  printEncounterSummary(t);
+  const never = encounterCoverageFindings(t);
+  console.log(`never-fired entries: ${never.join(', ') || '(none)'}`);
+  const { findings, map } = numberWithCarried(Object.values(t.findings), t.n, isEncounterCheck);
+  warnStaleTriage(findings);
+  const stale = writeRegister(findings, map);
+  if (stale) {
+    console.error(
+      '\nfindings register was stale relative to this run: run `npm run conformance -- --part-b --full` and commit research/conformance/findings/.',
+    );
+  }
+  const own = findings.filter((f) => isEncounterCheck(f.check));
+  console.log(`\n${own.length} distinct Part B findings written to research/conformance/findings/`);
+  for (const f of own) console.log(`  ${f.id}  [${f.check}]  n=${f.count}  ${f.description}`);
+  failOnHarnessError(t);
+  if (stale) process.exit(1);
+  console.log('\nPart B run complete.');
+}
+
+async function partBWalk(): Promise<EncounterTally> {
+  if (full) {
+    return walkPool<EncounterTally>({
+      pieces: Array.from({ length: PART_B_PIECES }, (_, k) => ({ index: k, of: PART_B_PIECES })),
+      file: (p) => `part-b-piece-${p.index}.json`,
+      phase: ['--part-b'],
+      label: 'Part B pieces',
+      merge: mergeEncounterTallies,
+      partial: reportEncounterPartial,
+    });
+  }
+  if (jobs === 1) {
+    return walkEncounters(clusters, {
+      sample: sampleSize,
+      shard: shardArg !== undefined ? shard : undefined,
+    });
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'conformance-b-'));
+  const tallies = await Promise.all(
+    Array.from({ length: jobs }, (_, k) =>
+      walkInChild<EncounterTally>(subShard(shard, k, jobs), join(dir, `shard-${k}.json`), [
+        '--part-b',
+      ]),
+    ),
+  );
+  rmSync(dir, { recursive: true, force: true });
+  return mergeEncounterTallies(tallies);
+}
+
+async function partB(): Promise<void> {
+  if (mergeFiles !== undefined) {
+    if (mergeFiles.length === 0) throw new Error('--merge wants one or more tally files');
+    const tallies = mergeFiles.map((f) => JSON.parse(readFileSync(f, 'utf8')) as EncounterTally);
+    console.log(`merging ${tallies.length} Part B shard tallies`);
+    return reduceEncounters(mergeEncounterTallies(tallies));
+  }
+  if (shardArg === undefined) printClusters();
+  const t = await partBWalk();
+  if (shardArg !== undefined) {
+    writeFileSync(outArg!, JSON.stringify(t));
+    if (jobs > 1) printEncounterSummary(t);
+    return failOnHarnessError(t);
+  }
+  if (full) return reduceEncounters(t);
+  printEncounterSummary(t);
+  const never = encounterCoverageFindings(t);
+  console.log(`never-fired entries in this sample: ${never.join(', ') || '(none)'}`);
+  listEncounterFindings(
+    Object.values(t.findings),
+    'in this sample run (register not written in --sample mode)',
+  );
+  failOnHarnessError(t);
+}
+
+// ---------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------
-if (mergeFiles !== undefined) {
+if (partBOnly) {
+  await partB();
+} else if (mergeFiles !== undefined) {
   if (mergeFiles.length === 0) throw new Error('--merge wants one or more tally files');
   const tallies = mergeFiles.map((f) => JSON.parse(readFileSync(f, 'utf8')) as Tally);
   console.log(`merging ${tallies.length} shard tallies`);
@@ -663,6 +889,8 @@ if (mergeFiles !== undefined) {
   console.log(
     `\n${findings.length} distinct findings in this sample run (register not written in --sample mode)`,
   );
+  // Part B's sample rides every sample run, so the PR job checks both.
+  await partB();
   failOnMismatch(t);
   console.log('\nconformance run complete.');
 }
