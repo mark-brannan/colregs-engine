@@ -78,11 +78,11 @@ or at its first state (`perfect`).
 
 ## Checks
 
-|                                           | checks                                                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Held under every reading                  | `Inv14a`, `Inv16`, `Inv16Scope`, `Inv17a2Permission`, `Inv17b`, `Prop17d`, `Inv17Phases`, `Inv19dDetermine`, `Inv19dAction` |
-| Cross-rule, single-state                  | `InvPartition`, `InvRolesExclusive`, `Inv17a1Scope`, `Inv19aNoroles`, `TypeOK`                                              |
-| Reachability, failing under every reading | the six `Never…` checks, each a state some check above reads                                                                |
+|                                           | checks                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Held under every reading                  | `Inv14a`, `Inv16`, `Inv17a2Permission`, `Inv17b`, `Prop17d`, `Inv17Phases`, `Inv19dDetermine`, `Inv19dAction` |
+| Cross-rule, single-state                  | `InvPartition`, `InvRolesExclusive`, `Inv17a1Scope`, `Inv19aNoroles`, `TypeOK`                                |
+| Reachability, failing under every reading | the six `Never…` checks, each a state some check above reads                                                  |
 
 `Inv17a2Permission` and `Inv19dAction` are stated where no caveat reaches;
 where one does, they are `Inv17c` and `Inv19d1`/`Inv19d2`.

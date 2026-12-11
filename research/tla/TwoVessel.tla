@@ -134,6 +134,7 @@ Avoiding(v) == IF admits \/ Forbidden(v) = {} THEN Moves \ Holding ELSE Forbidde
 
 Breach14a(v, m) == Type = "head-on" /\ (m \in {"port", "ahead"} \/ (due /\ ~acted[v] /\ m # "stbd"))
 \* INV-16, qualitative: once action is due, the give-way vessel's manoeuvre avoids.
+\* INV-16-scope holds by definition: GiveWay names no rule, and "hold" never avoids.
 Breach16(v, m) == GiveWay(v) /\ due /\ ~acted[v] /\ m \notin Avoiding(v)
 Breach15aNotAhead(v, m) == Type = "crossing" /\ GiveWay(v) /\ m = "ahead" /\ Binding
 Breach17a1(v, m) ==
@@ -169,10 +170,10 @@ Init ==
 (* with the history, the phase and the duties' memory carried forward.    *)
 Tick(g, f, s, vi, a, d, c) ==
   LET ends == g = Clear
-      \* Section II state starts afresh: a new encounter, or Q-55's reset.
-      \* Nothing reads Section II state in fog, so the reset drops it as the
-      \* fog comes in rather than as it lifts; to every check the two are one.
-      fresh == ends \/ (Q55 = "reset" /\ vis = "sight" /\ vi = "fog")
+      \* Section II state and the time for action start afresh: a new
+      \* encounter, or Q-55's reset at each change of visibility. 19(d) reads
+      \* due in fog, so the lift drops it too.
+      fresh == ends \/ (Q55 = "reset" /\ vi # vis)
       inFog == vi = "fog" /\ vis = "fog" /\ ~ends
       h == Armed(g, vi, IF fresh THEN None ELSE hist)
       a2 == IF fresh THEN None ELSE acted
@@ -212,7 +213,7 @@ NewGeometry ==
     /\ IF vis = "sight" THEN f = SightFwd(g) /\ s = SightStb(g) ELSE Consistent(g, f, s)
     /\ Tick(g, f, s, vis, admits, due, FALSE)
 NewVisibility ==
-  \E vi \in {"sight", "fog"} : vi # vis /\ Tick(geo, fwd, stb, vi, admits, due, FALSE)
+  \E vi \in {"sight", "fog"} : vi # vis /\ Tick(geo, fwd, stb, vi, admits, FALSE, FALSE)
 NewConditions == \E a, d, c \in BOOLEAN : Tick(geo, fwd, stb, vis, a, d, c)
 Env == NewGeometry \/ NewVisibility \/ NewConditions
 
@@ -250,8 +251,6 @@ Inv19aNoroles == vis = "fog" => \A v \in V : Role(v) = "none"
 Inv13d == \A v \in V : vis = "sight" /\ geo # Clear /\ ever[v] => Type = "overtaking"
 Inv13dDuty ==
   \A v \in V : vis = "sight" /\ geo # Clear /\ ever[v] => GiveWay(v) /\ StandOn(Other(v))
-\* INV-16-scope: holding breaks INV-16 for every give-way vessel, whichever rule named her.
-Inv16Scope == \A v \in V : GiveWay(v) /\ due /\ ~acted[v] => Breach16(v, "hold")
 Inv17Phases == \A v \in V : StandOn(v) => phase[v] \in 1..3
 \* INV-17-phases, monotone (Q-54) for the whole encounter, fog included.
 Prop17PhasesMonotone == [][\A v \in V : geo' # Clear => phase'[v] >= phase[v]]_vars
