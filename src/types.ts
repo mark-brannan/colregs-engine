@@ -17,6 +17,7 @@ import type {
   ShapeSpec,
 } from './schema.js';
 import type { FactRecord } from './generated/fact-record.js';
+import type { EvaluateOptions } from './evaluate.js';
 import type {
   Acts,
   DirectionalGeometry,
@@ -284,17 +285,27 @@ export interface Situation {
 /** Sectors around `self`, as the Rules and the grid predicates divide them. */
 export type OthersSector = 'ahead' | 'starboard' | 'astern' | 'port';
 
-/** One sector's reduced facts. Every field is pencil until `reduceOthers`
- * is written; a grid region may predicate on any of them today. */
+/** One sector's reduced facts, as `reduceOthers` writes them; a grid region
+ * may predicate on any of them. Pencil, as colregs facts.json marks them. */
 export interface OthersSectorFacts {
   /** Vessels in the sector, other than `other`. */
   count?: number;
-  /** Range to the nearest of them, nautical miles. */
+  /** Range to the nearest of them, nautical miles. Absent when the sector
+   * holds none. */
   nearest_nm?: number;
   /** Whether a helm action into this sector is foreclosed by those vessels —
    * the NTSB finding on *Fitzgerald*: room to pass ahead of one ship, not
-   * prudent given another. */
+   * prudent given another. True where one of them is inside the caller's
+   * `separation_m`; absent when no separation was given. */
   foreclosed?: boolean;
+}
+
+/** Options for `reduceOthers` and `evaluateVessels`. */
+export interface OthersOptions extends EvaluateOptions {
+  /** The separation a departure model's solver keeps (`SolverParameters`),
+   * metres: a vessel inside it forecloses a helm action into its sector.
+   * Without it nothing is judged foreclosed and no conflict is reported. */
+  separation_m?: number;
 }
 
 /** `Situation.others`: facts per sector, symmetric with nothing. */
@@ -303,17 +314,27 @@ export type OthersFacts = Partial<Record<OthersSector, OthersSectorFacts>>;
 /** The n-vessel input (issue #82 "Deferred", colregs ADR 0023): `self` and
  * every other vessel. `evaluateVessels` evaluates each pair with
  * `evaluateCircumstances` unchanged, reduces the rest to `OthersFacts`, and
- * reports where pairwise duties conflict. Pencil throughout. */
+ * reports where pairwise duties conflict. Every vessel is placed by its
+ * `kin:position`, and self's bow by her `kin:heading_deg`. Pencil
+ * throughout. */
 export interface Vessels {
   self: Vessel;
   others: Vessel[];
+  /** The pair facts of self and `others[i]`, index-aligned with `others`. */
   pairs?: Pair[];
 }
 
 /** One conflict between duties owed to different vessels: the helm action
  * one pair asks for is foreclosed by another. */
 export interface DutyConflict {
+  /** The duty whose helm action is foreclosed: a role self holds
+   * (`role:give-way`, `role:stand-on`), or the encounter that asks the
+   * action of her (`situation:head-on`). */
   duty: string;
+  /** The paragraph that points the action into `sector`. */
+  cite: ParagraphCite;
+  /** The sector the action turns or holds self into. */
+  sector: OthersSector;
   /** Index into `Vessels.others` of the vessel the duty is owed to. */
   to: number;
   /** Indices into `Vessels.others` of the vessels foreclosing it. */
