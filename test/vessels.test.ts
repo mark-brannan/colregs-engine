@@ -3,10 +3,16 @@
 // facts are those of the situation fixture "crossing: self power-driven,
 // other fine on the starboard bow"; the third vessel is in sight with no
 // risk of collision, so she lays no duty and only her place counts.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { evaluateCircumstances } from '../src/circumstances.js';
 import { evaluateVessels } from '../src/vessels.js';
 import type { Pair, Vessel } from '../src/types.js';
 import { NM_IN_M, at } from './place.js';
+
+vi.mock('../src/circumstances.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/circumstances.js')>();
+  return { ...actual, evaluateCircumstances: vi.fn(actual.evaluateCircumstances) };
+});
 
 const ORIGIN = { latitude: 50, longitude: -1.4 };
 
@@ -99,6 +105,17 @@ describe('evaluateVessels', () => {
     expect(result.conflicts).toEqual([
       { duty: 'role:stand-on', cite: '17(a)(i)', sector: 'ahead', to: 0, blocked_by: [1] },
     ]);
+  });
+
+  it('hands each pair the rest of the vessels as its others', () => {
+    vi.mocked(evaluateCircumstances).mockClear();
+    evaluateVessels(
+      { self, others: [onStarboardBow, vessel(60, 500, 0)], pairs: [crossing, noRisk] },
+      { separation_m: 1000 },
+    );
+    const seen = vi.mocked(evaluateCircumstances).mock.calls.map(([s]) => s.others);
+    expect(seen[0]?.starboard).toMatchObject({ count: 1, foreclosed: true });
+    expect(seen[1]?.starboard).toMatchObject({ count: 1, foreclosed: false });
   });
 
   it("reads each pair with self's own bearing of that vessel", () => {

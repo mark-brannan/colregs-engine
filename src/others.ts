@@ -174,7 +174,11 @@ export function reduceOthers(
   opts: OthersOptions = {},
 ): OthersFacts {
   const separation = separationOf(opts);
-  const placed = placeOthers(self, others);
+  return reducePlaced(placeOthers(self, others), separation);
+}
+
+/** `reduceOthers` over vessels already placed, with a checked separation. */
+export function reducePlaced(placed: Placement[], separation: number | undefined): OthersFacts {
   const facts: OthersFacts = {};
   for (const name of SECTOR_NAMES) {
     const inSector = placed.filter((p) => p.sector === name);

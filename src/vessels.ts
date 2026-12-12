@@ -3,8 +3,9 @@
 // report of where pairwise duties conflict.
 //
 // A pair's situation is self and one other vessel as `Vessels` states them,
-// with each vessel's bearing of the other placed from their kinematics: a
-// shared `self` holds one bearing, and n other vessels need n. A conflict is
+// with each vessel's bearing of the other placed from their kinematics (a
+// shared `self` holds one bearing, and n other vessels need n), and the rest
+// reduced to that pair's `Situation.others`. A conflict is
 // a duty whose helm action points into a sector another vessel forecloses;
 // HELM_DUTIES says which duties point where.
 import { evaluateCircumstances } from './circumstances.js';
@@ -12,20 +13,21 @@ import {
   forecloses,
   normalizeDeg,
   placeOthers,
-  reduceOthers,
+  reducePlaced,
   separationOf,
   type Placement,
 } from './others.js';
 import type {
   CircumstancesEvaluation,
   DutyConflict,
-  VesselRole,
+  OthersFacts,
   OthersOptions,
   OthersSector,
   Pair,
   ParagraphCite,
   Situation,
   Vessel,
+  VesselRole,
   Vessels,
   VesselsEvaluation,
 } from './types.js';
@@ -37,8 +39,12 @@ interface HelmDuty {
   holds: (e: CircumstancesEvaluation) => boolean;
 }
 
-function selfHolds(e: CircumstancesEvaluation, role: VesselRole['role']): boolean {
-  return e.roles.self.some((r) => r.role === role);
+function selfHolds(
+  e: CircumstancesEvaluation,
+  role: VesselRole['role'],
+  by: (id: string) => boolean = () => true,
+): boolean {
+  return e.roles.self.some((r) => r.role === role && by(r.by));
 }
 
 /** The duties that point self's helm into one sector: 14(a) and 15(a)'s
@@ -56,7 +62,7 @@ const HELM_DUTIES: readonly HelmDuty[] = [
     duty: 'role:give-way',
     cite: '15(a)',
     sector: 'starboard',
-    holds: (e) => e.situation === 'situation:crossing' && selfHolds(e, 'role:give-way'),
+    holds: (e) => selfHolds(e, 'role:give-way', (by) => by.startsWith('rule:15')),
   },
   {
     duty: 'role:stand-on',
@@ -67,11 +73,18 @@ const HELM_DUTIES: readonly HelmDuty[] = [
 ];
 
 /** Self and one other vessel, each with her bearing of the other where her
- * kinematics place it. */
-function pairSituation(self: Vessel, other: Vessel, at: Placement, pair?: Pair): Situation {
+ * kinematics place it, and the rest of the vessels as `others`. */
+function pairSituation(
+  self: Vessel,
+  other: Vessel,
+  at: Placement,
+  others: OthersFacts,
+  pair?: Pair,
+): Situation {
   const situation: Situation = {
     self: { ...self, geo: { ...self.geo, 'geo:rel_bearing_deg': at.rel_bearing_deg } },
     other,
+    others,
   };
   const heading = other.kin?.['kin:heading_deg'];
   if (heading !== undefined) {
@@ -86,7 +99,8 @@ function pairSituation(self: Vessel, other: Vessel, at: Placement, pair?: Pair):
 
 /**
  * Every pair of self and one other vessel through `evaluateCircumstances`,
- * the other vessels reduced by `reduceOthers`, and a conflict wherever a
+ * each with the rest of the vessels reduced as its `others`; every other
+ * vessel reduced as the result's `others`; and a conflict wherever a
  * duty one pair lays on self points her helm into a sector another vessel
  * forecloses. Conflicts are judged only when `opts.separation_m` is given.
  */
@@ -99,9 +113,13 @@ export function evaluateVessels(vessels: Vessels, opts: OthersOptions = {}): Ves
   }
   const separation = separationOf(opts);
   const placed = placeOthers(self, others);
-  const evaluations = others.map((other, i) =>
-    evaluateCircumstances(pairSituation(self, other, placed[i], pairs?.[i]), opts),
-  );
+  const evaluations = others.map((other, i) => {
+    const rest = reducePlaced(
+      placed.filter((_, j) => j !== i),
+      separation,
+    );
+    return evaluateCircumstances(pairSituation(self, other, placed[i], rest, pairs?.[i]), opts);
+  });
 
   const conflicts: DutyConflict[] = [];
   if (separation !== undefined) {
@@ -118,5 +136,5 @@ export function evaluateVessels(vessels: Vessels, opts: OthersOptions = {}): Ves
     });
   }
 
-  return { pairs: evaluations, others: reduceOthers(self, others, opts), conflicts };
+  return { pairs: evaluations, others: reducePlaced(placed, separation), conflicts };
 }
