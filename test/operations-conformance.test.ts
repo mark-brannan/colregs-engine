@@ -2,7 +2,7 @@
 // case, this package's real output validates against colregs' own result
 // schema — the manifest's `output` for each operation. Not a replay of the
 // fixture's `expect` (fixtures.test.ts and situation-fixtures.test.ts do
-// that); this checks the shape of what evaluateSignals/evaluateCircumstances
+// that); this checks the shape of what evaluateSignals/evaluateCircumstances/evaluate
 // actually return, against the schema colregs ships for it, so a field this
 // package adds, drops or mistypes fails here even when every entry id still
 // matches.
@@ -14,8 +14,9 @@ import { describe, expect, it } from 'vitest';
 import operationsJson from 'colregs/data/operations.json';
 import applicabilityFixturesJson from 'colregs/fixtures/applicability-fixtures.json';
 import situationFixturesJson from 'colregs/fixtures/situation-fixtures.json';
-import { evaluateCircumstances, evaluateSignals } from '../src/index';
+import { evaluate, evaluateCircumstances, evaluateSignals } from '../src/index';
 import type { FactRecord, Situation } from '../src/index';
+import { circumstancesOf } from './circumstances-of';
 
 const SCHEMA_DIR = 'node_modules/colregs/schema';
 
@@ -74,6 +75,15 @@ describe('round-trip conformance against colregs result schemas (ADR 0014)', () 
       const result = evaluateCircumstances(c.situation);
       const valid = validateEncounter(result);
       expect(valid, JSON.stringify(validateEncounter.errors)).toBe(true);
+    });
+  }
+
+  const validateUnified = validatorFor(operations.evaluate.output);
+  for (const c of situationFixtures.cases) {
+    it(`evaluate(circumstances) of "${c.name}" satisfies schema/unified-evaluation.schema.json`, () => {
+      const result = JSON.parse(JSON.stringify(evaluate(circumstancesOf(c.situation))));
+      const valid = validateUnified(result);
+      expect(valid, JSON.stringify(validateUnified.errors)).toBe(true);
     });
   }
 
