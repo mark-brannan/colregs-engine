@@ -115,7 +115,7 @@ describe('reduceOthers', () => {
     expect(facts.port).toEqual({ count: 0, foreclosed: false });
   });
 
-  it('sectors by bearing off self's bow, not true bearing', () => {
+  it("sectors by bearing off self's bow, not true bearing", () => {
     const facts = reduceOthers(heading(90), [placed(0, 1000)]);
     expect(facts.port?.count).toBe(1);
     expect(facts.ahead?.count).toBe(0);
