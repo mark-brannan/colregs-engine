@@ -3,9 +3,6 @@
   "lines": {
     "README.md": 200,
     "AGENTS.md": 80,
-    "docs/engine-notes.md": 100,
-    "docs/formal-methods-glossary.md": 190,
-    "docs/formal-methods-reading-list.md": 70,
     "research/conformance/README.md": 200,
     "research/conformance/findings/README.md": 100,
     "research/kinematics/README.md": 99,

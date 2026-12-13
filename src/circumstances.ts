@@ -2,7 +2,7 @@
 // predicate pass over the scope, classification and precedence entries
 // against the flattened situation, then rel:overrides resolved between the
 // applied entries exactly as evaluateSignals resolves it. Composition calls
-// the data leaves open are recorded in docs/engine-notes.md.
+// the data leaves open are recorded in colregs docs/engine-notes.md.
 
 import {
   checkDataVersion,
