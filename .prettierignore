@@ -11,4 +11,6 @@ src/generated
 # Written by the conformance harness
 research/conformance/findings
 research/conformance/.runs
+# Written by the three-vessel harness
+research/multivessel/findings
 research/z3/out
