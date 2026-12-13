@@ -187,8 +187,12 @@ function citesOf(c: CycleClass): string[] {
   return [...new Set(entries.map((e) => citeOf.get(e) ?? e))];
 }
 
+/** A table cell: backslashes and pipes escaped, line breaks as `<br>`. */
 function escape(s: string): string {
-  return s.replace(/\|/g, '\\|');
+  return s
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\r\n?|\n/g, '<br>');
 }
 
 function register(classes: (CycleClass & { id: string })[], t: Tally): string {
