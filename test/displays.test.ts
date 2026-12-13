@@ -1,5 +1,5 @@
 // Display composition: the consumer-side semantics documented in
-// docs/engine-notes.md, tested against the scenarios the product design
+// colregs docs/engine-notes.md, tested against the scenarios the product design
 // names as its acceptance bar.
 
 import { describe, expect, it } from 'vitest';
