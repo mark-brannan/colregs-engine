@@ -52,15 +52,10 @@ the steering rules, so `role:shall-not-impede` orders no pair.
 | cyclic        | otherwise, the three edges run round: A to B, B to C, C to A           |
 | consistent    | otherwise, the three edges make a total order                          |
 
-A pair's reading in a seat turns only on the two vessels, their bearings of
-each other and the visibility, while the encounter entries read nothing else
-that varies. The walk keeps each reading once, taken from `evaluateVessels`
-in the first scene that meets it, and refuses data where an entry reads more.
-`test/multivessel.test.ts` checks memoised scenes against scenes read whole.
 
 ## Counts
 
-The default sample, 1 scene in 10, ~13 s on one core:
+The default sample, 1 scene in 10, ~15 s on one core:
 
 | scenes walked | consistent | cyclic | unresolved | contradictory | cycle classes |
 | ------------- | ---------- | ------ | ---------- | ------------- | ------------- |
