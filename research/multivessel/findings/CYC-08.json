@@ -17,11 +17,22 @@
       "cites": [
         "13(a)"
       ],
-      "bearing_interval": "0-11.25"
+      "bearing_interval": "247.5-348.75"
     },
     {
       "from": "B",
       "to": "C",
+      "entries": [
+        "rule:13a"
+      ],
+      "cites": [
+        "13(a)"
+      ],
+      "bearing_interval": "0-11.25"
+    },
+    {
+      "from": "C",
+      "to": "A",
       "entries": [
         "rule:15a:keep_out_of_the_way"
       ],
@@ -29,17 +40,6 @@
         "15(a)"
       ],
       "bearing_interval": "11.25-112.5"
-    },
-    {
-      "from": "C",
-      "to": "A",
-      "entries": [
-        "rule:13a"
-      ],
-      "cites": [
-        "13(a)"
-      ],
-      "bearing_interval": "247.5-348.75"
     }
   ],
   "kinds": {
@@ -49,6 +49,26 @@
   },
   "vessels": {
     "A": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 49.995223423743695,
+          "longitude": -1.389387384329303
+        },
+        "kin:heading_deg": 26.25
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "B": {
       "fact": {
         "fact:position": "position:underway",
         "fact:making_way": true,
@@ -68,7 +88,7 @@
         "hist:latched_at_s": null
       }
     },
-    "B": {
+    "C": {
       "fact": {
         "fact:position": "position:underway",
         "fact:making_way": true,
@@ -87,26 +107,6 @@
         "hist:was_overtaking": false,
         "hist:latched_at_s": null
       }
-    },
-    "C": {
-      "fact": {
-        "fact:position": "position:underway",
-        "fact:making_way": true,
-        "fact:length_m": 40,
-        "fact:propulsion": "propulsion:power",
-        "fact:visibility": "visibility:good"
-      },
-      "kin": {
-        "kin:position": {
-          "latitude": 49.995223423743695,
-          "longitude": -1.389387384329303
-        },
-        "kin:heading_deg": 26.25
-      },
-      "hist": {
-        "hist:was_overtaking": false,
-        "hist:latched_at_s": null
-      }
     }
   },
   "pairs": {
@@ -116,7 +116,7 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 1851.997572261109,
+        "geo:range_m": 926.0308649719534,
         "geo:in_sight": true
       }
     },
@@ -126,7 +126,7 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 2449.947826353128,
+        "geo:range_m": 1851.997572261109,
         "geo:in_sight": true
       }
     },
@@ -136,18 +136,18 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 926.0308649719534,
+        "geo:range_m": 2449.947826353128,
         "geo:in_sight": true
       }
     }
   },
   "bearings": {
-    "B off A": 5,
-    "C off A": 125,
-    "A off B": 121.3,
-    "C off B": 102.1,
-    "A off C": 278.8,
-    "B off C": 319.6
+    "B off A": 278.8,
+    "C off A": 319.6,
+    "A off B": 125,
+    "C off B": 5,
+    "A off C": 102.1,
+    "B off C": 121.3
   },
-  "prose": "A, power, heading 0°; B, power, heading 63.8°; C, power, heading 26.3°. Bearings off A's bow B 5°, C 125°; off B's bow A 121.3°, C 102.1°; off C's bow A 278.8°, B 319.6°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 15(a); C keeps out of the way of A by 13(a)."
+  "prose": "A, power, heading 26.3°; B, power, heading 0°; C, power, heading 63.8°. Bearings off A's bow B 278.8°, C 319.6°; off B's bow A 125°, C 5°; off C's bow A 102.1°, B 121.3°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 13(a); C keeps out of the way of A by 15(a)."
 }

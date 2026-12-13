@@ -13,17 +13,6 @@
       "from": "A",
       "to": "B",
       "entries": [
-        "rule:18c_ii"
-      ],
-      "cites": [
-        "18(c)(ii)"
-      ],
-      "bearing_interval": "0-11.25"
-    },
-    {
-      "from": "B",
-      "to": "C",
-      "entries": [
         "rule:13a"
       ],
       "cites": [
@@ -32,8 +21,8 @@
       "bearing_interval": "11.25-112.5"
     },
     {
-      "from": "C",
-      "to": "A",
+      "from": "B",
+      "to": "C",
       "entries": [
         "rule:18f_i"
       ],
@@ -41,36 +30,26 @@
         "18(f)(i)"
       ],
       "bearing_interval": "247.5-348.75"
+    },
+    {
+      "from": "C",
+      "to": "A",
+      "entries": [
+        "rule:18c_ii"
+      ],
+      "cites": [
+        "18(c)(ii)"
+      ],
+      "bearing_interval": "0-11.25"
     }
   ],
   "kinds": {
-    "A": "fishing",
-    "B": "ram",
-    "C": "wig"
+    "A": "ram",
+    "B": "wig",
+    "C": "fishing"
   },
   "vessels": {
     "A": {
-      "fact": {
-        "fact:position": "position:underway",
-        "fact:making_way": true,
-        "fact:length_m": 40,
-        "fact:propulsion": "propulsion:power",
-        "fact:activity": "activity:fishing",
-        "fact:visibility": "visibility:good"
-      },
-      "kin": {
-        "kin:position": {
-          "latitude": 50.00431073812369,
-          "longitude": -1.425028319546474
-        },
-        "kin:heading_deg": 101.25
-      },
-      "hist": {
-        "hist:was_overtaking": false,
-        "hist:latched_at_s": null
-      }
-    },
-    "B": {
       "fact": {
         "fact:position": "position:underway",
         "fact:making_way": true,
@@ -91,7 +70,7 @@
         "hist:latched_at_s": null
       }
     },
-    "C": {
+    "B": {
       "fact": {
         "fact:position": "position:underway",
         "fact:making_way": true,
@@ -112,6 +91,27 @@
         "hist:was_overtaking": false,
         "hist:latched_at_s": null
       }
+    },
+    "C": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:fishing",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50.00431073812369,
+          "longitude": -1.425028319546474
+        },
+        "kin:heading_deg": 101.25
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
     }
   },
   "pairs": {
@@ -121,7 +121,7 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 3689.997521779695,
+        "geo:range_m": 1852.111346755647,
         "geo:in_sight": true
       }
     },
@@ -131,7 +131,7 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 1852.111346755647,
+        "geo:range_m": 1851.9225221719755,
         "geo:in_sight": true
       }
     },
@@ -141,18 +141,18 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 1851.9225221719755,
+        "geo:range_m": 3689.997521779695,
         "geo:in_sight": true
       }
     }
   },
   "bearings": {
-    "B off A": 8.7,
-    "C off A": 3.7,
-    "A off B": 8.8,
-    "C off B": 13.8,
-    "A off C": 285,
-    "B off C": 115
+    "B off A": 13.8,
+    "C off A": 8.8,
+    "A off B": 115,
+    "C off B": 285,
+    "A off C": 8.7,
+    "B off C": 3.7
   },
-  "prose": "A, fishing, heading 101.3°; B, ram, heading 281.3°; C, wig, heading 0°. Bearings off A's bow B 8.7°, C 3.7°; off B's bow A 8.8°, C 13.8°; off C's bow A 285°, B 115°. A keeps out of the way of B by 18(c)(ii); B keeps out of the way of C by 13(a); C keeps out of the way of A by 18(f)(i)."
+  "prose": "A, ram, heading 281.3°; B, wig, heading 0°; C, fishing, heading 101.3°. Bearings off A's bow B 13.8°, C 8.8°; off B's bow A 115°, C 285°; off C's bow A 8.7°, B 3.7°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 18(f)(i); C keeps out of the way of A by 18(c)(ii)."
 }

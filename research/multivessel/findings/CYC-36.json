@@ -13,17 +13,6 @@
       "from": "A",
       "to": "B",
       "entries": [
-        "rule:15a:keep_out_of_the_way"
-      ],
-      "cites": [
-        "15(a)"
-      ],
-      "bearing_interval": "0-11.25"
-    },
-    {
-      "from": "B",
-      "to": "C",
-      "entries": [
         "rule:13a"
       ],
       "cites": [
@@ -32,8 +21,8 @@
       "bearing_interval": "11.25-112.5"
     },
     {
-      "from": "C",
-      "to": "A",
+      "from": "B",
+      "to": "C",
       "entries": [
         "rule:18b_iii"
       ],
@@ -41,36 +30,26 @@
         "18(b)(iii)"
       ],
       "bearing_interval": "11.25-112.5"
+    },
+    {
+      "from": "C",
+      "to": "A",
+      "entries": [
+        "rule:15a:keep_out_of_the_way"
+      ],
+      "cites": [
+        "15(a)"
+      ],
+      "bearing_interval": "0-11.25"
     }
   ],
   "kinds": {
     "A": "fishing",
-    "B": "fishing",
-    "C": "sail, wind to starboard"
+    "B": "sail, wind to starboard",
+    "C": "fishing"
   },
   "vessels": {
     "A": {
-      "fact": {
-        "fact:position": "position:underway",
-        "fact:making_way": true,
-        "fact:length_m": 40,
-        "fact:propulsion": "propulsion:power",
-        "fact:activity": "activity:fishing",
-        "fact:visibility": "visibility:good"
-      },
-      "kin": {
-        "kin:position": {
-          "latitude": 49.991378523752616,
-          "longitude": -1.4500566390929481
-        },
-        "kin:heading_deg": 71.25
-      },
-      "hist": {
-        "hist:was_overtaking": false,
-        "hist:latched_at_s": null
-      }
-    },
-    "B": {
       "fact": {
         "fact:position": "position:underway",
         "fact:making_way": true,
@@ -91,7 +70,7 @@
         "hist:latched_at_s": null
       }
     },
-    "C": {
+    "B": {
       "fact": {
         "fact:position": "position:underway",
         "fact:making_way": true,
@@ -111,6 +90,27 @@
         "hist:was_overtaking": false,
         "hist:latched_at_s": null
       }
+    },
+    "C": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:fishing",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 49.991378523752616,
+          "longitude": -1.4500566390929481
+        },
+        "kin:heading_deg": 71.25
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
     }
   },
   "pairs": {
@@ -120,7 +120,7 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 3704.309775566617,
+        "geo:range_m": 1851.9722435600208,
         "geo:in_sight": true
       }
     },
@@ -130,7 +130,7 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 1851.9722435600208,
+        "geo:range_m": 5537.606591862937,
         "geo:in_sight": true
       }
     },
@@ -140,18 +140,18 @@
         "geo:cpa_m": 0,
         "geo:tcpa_s": 600,
         "geo:risk_of_collision": true,
-        "geo:range_m": 5537.606591862937,
+        "geo:range_m": 3704.309775566617,
         "geo:in_sight": true
       }
     }
   },
   "bearings": {
-    "B off A": 3.7,
-    "C off A": 7.1,
-    "A off B": 255,
-    "C off B": 85,
-    "A off C": 109.6,
-    "B off C": 116.3
+    "B off A": 85,
+    "C off A": 255,
+    "A off B": 116.3,
+    "C off B": 109.6,
+    "A off C": 3.7,
+    "B off C": 7.1
   },
-  "prose": "A, fishing, heading 71.3°; B, fishing, heading 0°; C, sail, wind to starboard, heading 148.8°. Bearings off A's bow B 3.7°, C 7.1°; off B's bow A 255°, C 85°; off C's bow A 109.6°, B 116.3°. A keeps out of the way of B by 15(a); B keeps out of the way of C by 13(a); C keeps out of the way of A by 18(b)(iii)."
+  "prose": "A, fishing, heading 0°; B, sail, wind to starboard, heading 148.8°; C, fishing, heading 71.3°. Bearings off A's bow B 85°, C 255°; off B's bow A 116.3°, C 109.6°; off C's bow A 3.7°, B 7.1°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 18(b)(iii); C keeps out of the way of A by 15(a)."
 }

@@ -83,9 +83,15 @@ export function arcEntries(edges: readonly Edge[], from: number, to: number): st
   ].sort();
 }
 
-/** A cycle's class key: each arc's entries, from the least rotation. */
-export function cycleKey(arcs: readonly (readonly string[])[]): string {
+/** Where a cycle's least rotation starts: the arc its class key begins at. */
+export function leastRotation(arcs: readonly (readonly string[])[]): number {
   const labels = arcs.map((entries) => entries.join('+'));
   const rotations = labels.map((_, i) => [...labels.slice(i), ...labels.slice(0, i)].join(' > '));
-  return rotations.sort()[0];
+  return rotations.indexOf([...rotations].sort()[0]);
+}
+
+/** A cycle's class key: each arc's entries, from the least rotation. */
+export function cycleKey(arcs: readonly (readonly string[])[]): string {
+  const start = leastRotation(arcs);
+  return [...arcs.slice(start), ...arcs.slice(0, start)].map((e) => e.join('+')).join(' > ');
 }

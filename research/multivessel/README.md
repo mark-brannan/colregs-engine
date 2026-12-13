@@ -52,7 +52,6 @@ the steering rules, so `role:shall-not-impede` orders no pair.
 | cyclic        | otherwise, the three edges run round: A to B, B to C, C to A           |
 | consistent    | otherwise, the three edges make a total order                          |
 
-
 ## Counts
 
 The default sample, 1 scene in 10, ~15 s on one core:

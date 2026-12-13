@@ -55,7 +55,8 @@ const everyArg = args.find((a) => a.startsWith('--every='));
 if (args.includes('--full') && everyArg !== undefined) throw new Error('--full: drop --every');
 const known = new Set(['--full', '--dry-run']);
 for (const a of args) {
-  if (!known.has(a) && !a.startsWith('--every=')) throw new Error(`unknown option ${a}\n\n${USAGE}`);
+  if (!known.has(a) && !a.startsWith('--every='))
+    throw new Error(`unknown option ${a}\n\n${USAGE}`);
 }
 const every = args.includes('--full')
   ? 1

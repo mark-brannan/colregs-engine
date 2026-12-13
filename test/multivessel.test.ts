@@ -164,6 +164,9 @@ describe('the scene space', () => {
       compared++;
     }
     expect(compared).toBeGreaterThan(90);
+    for (const c of tally.classes.values()) {
+      expect(c.arcs.map((a) => a.entries.join('+')).join(' > ')).toBe(c.key);
+    }
     expect(tally.verdicts.consistent + tally.verdicts.cyclic).toBeGreaterThan(0);
   }, 10_000);
 });

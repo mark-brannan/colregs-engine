@@ -20,6 +20,7 @@ import {
   arcEntries,
   classify,
   cycleKey,
+  leastRotation,
   type Edge,
   type Verdict,
 } from './classify.js';
@@ -258,11 +259,14 @@ export function tallyScene(space: SceneSpace, t: Tally, key: SceneKey, memo: Pai
   }
   if (c.verdict !== 'cyclic') return;
   const sig = space.geometries[key.g].signature;
-  const arcs = c.cycle.map((from, k) => {
+  const found = c.cycle.map((from, k) => {
     const to = c.cycle[(k + 1) % c.cycle.length];
     const bearing = space.intervals[sig[BEARINGS.findIndex(([i, j]) => i === from && j === to)]];
     return { from, to, entries: arcEntries(edges, from, to), bearing: bearing.label };
   });
+  // Start the arcs where the key starts, so a witness reads in the key's order.
+  const start = leastRotation(found.map((a) => a.entries));
+  const arcs = [...found.slice(start), ...found.slice(0, start)];
   const classKey = cycleKey(arcs.map((a) => a.entries));
   const prev = t.classes.get(classKey);
   if (prev === undefined) {
