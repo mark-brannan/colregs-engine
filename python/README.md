@@ -6,4 +6,4 @@ verbs of colregs' `data/operations.json`: `evaluate_signals`, `evaluate_circumst
 `evaluate_compliance`, `evaluate_rule2_departure` and `evaluate`. Each raises
 `NotImplementedError` until written.
 
-Tests replay colregs' JSON fixtures: `pip install -e .[test] && pytest -q`.
+Tests replay colregs' JSON fixtures: `pip install -e '.[test]' && pytest -q`.
