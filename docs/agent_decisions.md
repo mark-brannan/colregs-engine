@@ -84,3 +84,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261211t083021z
 - Inv16Scope dropped as a TLC check; INV-16-scope noted on Breach16 as holding by definition Undo: restore Inv16Scope in the spec, expectations.json and the README held row ([#190](https://github.com/mark-brannan/colregs-engine/pull/190#discussion_r4751553065)) ([#190](https://github.com/mark-brannan/colregs-engine/pull/190))
+
+### 20261215t130448z
+- display order keeps engine-notes item 8 (option b) while ruling card 1796885818e70cb647 is open: concessions rank by specificity only within a base group; cross-base pairs follow enumeration order Undo: drop the base-group column from concessionKey and update engine-notes item 8 (option a) ([#191](https://github.com/mark-brannan/colregs-engine/pull/191))
