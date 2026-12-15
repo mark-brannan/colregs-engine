@@ -45,7 +45,7 @@ interface Expectations {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SPEC = 'TwoVessel';
-const RUN_TIMEOUT_MS = 150_000;
+const RUN_TIMEOUT_MS = 203_000; // the slowest measured pass (`trigger-free`, 203 s); see README
 
 const expectations = JSON.parse(
   readFileSync(join(HERE, 'expectations.json'), 'utf8'),
