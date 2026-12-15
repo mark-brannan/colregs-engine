@@ -662,22 +662,25 @@ export interface RankColumns {
   /** Each conceded base's group: bases joined by any one concession share
    * one, named by a representative base. */
   groups: Map<string, string>;
-  /** Group and fact-set numbers, by first appearance among the displays
-   * of one bucket (same kept, same concession count), keyed by `numberKey`. */
+  /** Group numbers, and fact-set numbers within each group, by first
+   * appearance among the displays of one bucket (same kept, same
+   * concession count), keyed by `numberKey`. */
   numbers: Map<string, number>;
 }
 
 const bucketOf = (rank: DisplayRank): string => `${rank.kept}/${rank.concessions.length}`;
-const factSetOf = (c: Concession): string => Object.keys(c.gates).sort().join('\n');
+const factSetOf = (c: Concession, group: string): string =>
+  `${group}\0${Object.keys(c.gates).sort().join('\n')}`;
 const numberKey = (bucket: string, kind: 'group' | 'facts', name: string): string =>
   `${bucket}\0${kind}\0${name}`;
 
 /** The columns for sorting `ranks`, given in enumeration order. A
  * concession joins all its bases into one group, so two concessions that
- * share a base share a group. Groups, and the sets of facts concessions
- * gate, are numbered by first appearance within a bucket of displays, the
- * only displays whose keys ever compare past their kept and count, so a
- * display of another bucket never reorders a pair. */
+ * share a base share a group. Groups, and within each group the sets of
+ * facts its concessions gate, are numbered by first appearance within a
+ * bucket of displays, the only displays whose keys ever compare past their
+ * kept and count, so a display of another bucket, or a concession of
+ * another group, never reorders a pair. */
 export function rankColumnsOf(ranks: readonly DisplayRank[]): RankColumns {
   const parent = new Map<string, string>();
   const root = (b: string): string => {
@@ -704,7 +707,7 @@ export function rankColumnsOf(ranks: readonly DisplayRank[]): RankColumns {
     const bucket = bucketOf(r);
     for (const c of r.concessions) {
       number(bucket, 'group', root(c.bases[0]));
-      number(bucket, 'facts', factSetOf(c));
+      number(bucket, 'facts', factSetOf(c, root(c.bases[0])));
     }
   }
   const groups = new Map([...parent.keys()].map((b) => [b, root(b)]));
@@ -722,16 +725,18 @@ function tighterBound(strict: number | undefined, loose: number | undefined): [n
 /** One concession's key, smaller first: its base group, then specificity
  * within the group: more gates, then its fact set (concessions gating
  * different facts are incomparable and tie to enumeration order), then,
- * on each fact of that set in turn, the tighter upper bound and the
- * tighter lower bound, a strict bound before a loose one at the same
- * value. Two keys only reach their bounds when the fact sets are equal. */
+ * on each fact of that set in turn, in name order, the tighter upper bound
+ * and the tighter lower bound, a strict bound before a loose one at the
+ * same value; a pair tighter on one fact and looser on another is decided
+ * by the first fact in name order. Two keys only reach their bounds when
+ * the fact sets are equal. */
 function concessionKey(c: Concession, cols: RankColumns, bucket: string): number[] {
   const group = cols.groups.get(c.bases[0])!;
   const facts = Object.keys(c.gates).sort();
   const key = [
     cols.numbers.get(numberKey(bucket, 'group', group))!,
     -facts.length,
-    cols.numbers.get(numberKey(bucket, 'facts', factSetOf(c)))!,
+    cols.numbers.get(numberKey(bucket, 'facts', factSetOf(c, group)))!,
   ];
   for (const k of facts) {
     const g = c.gates[k];

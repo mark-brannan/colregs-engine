@@ -20,10 +20,10 @@ import type { ApplicabilityData, Entry } from '../src/types';
 
 const applicability = applicabilityJson as unknown as ApplicabilityData;
 
-// Every rank a display can carry: any number of `may` one_of carriers kept,
-// and any set of concessions no two of which share a base (two that do are
-// alternatives, never one display). A superset of what any one evaluation
-// yields, so it grows with the data.
+// Every rank a display can carry with every base in play: any number of
+// `may` one_of carriers kept, and any set of concessions no two of which
+// share a base (two that do are alternatives, never one display). Grows
+// with the data.
 function everyRank(data: ApplicabilityData): DisplayRank[] {
   const ids = new Set(data.entries.map((e) => e.id));
   const found: Concession[] = [];
@@ -69,6 +69,8 @@ describe('display order: a total order over every rank the data yields (#140)', 
     }
   });
 
+  // Cubic in the ranks, which double with each base-disjoint concession
+  // the data adds: 64 ranks today.
   it('is transitive, ties included', () => {
     const n = ranks.length;
     for (let i = 0; i < n; i++) {
@@ -255,12 +257,23 @@ describe('display order: concessions on different bases keep enumeration order (
       kept: 0,
       concessions: [{ id: 'cB', bases: ['P'], gates: { 'fact:speed': { lt: 10 } } }],
     };
+    // cZ, on another base and gating cB's fact, enumerated first: it must
+    // not number cB's fact set ahead of cA's.
+    const z: DisplayRank = {
+      kept: 0,
+      concessions: [{ id: 'cZ', bases: ['R'], gates: { 'fact:speed': { lt: 10 } } }],
+    };
     for (const [first, second] of [
       [a, b],
       [b, a],
     ]) {
-      const cols = rankColumnsOf([first, second]);
-      expect(compareKeys(rankKey(first, cols), rankKey(second, cols))).toBeLessThan(0);
+      for (const ranks of [
+        [first, second],
+        [z, first, second],
+      ]) {
+        const cols = rankColumnsOf(ranks);
+        expect(compareKeys(rankKey(first, cols), rankKey(second, cols))).toBeLessThan(0);
+      }
     }
   });
 
