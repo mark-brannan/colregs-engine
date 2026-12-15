@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.13](https://github.com/mark-brannan/colregs-engine/compare/v0.1.12...v0.1.13) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **unified:** an other vessel's detection is optional ([#198](https://github.com/mark-brannan/colregs-engine/issues/198))
+* **unified:** `Known` and `Other` are gone from the unified form's types; `Detected` and `CircumstancesVessel` take their places.
+
+### Added
+
+* **conformance:** Part B checks, one walk per rel:overrides cluster ([#192](https://github.com/mark-brannan/colregs-engine/issues/192)) ([4c54fde](https://github.com/mark-brannan/colregs-engine/commit/4c54fde29acf87f31e49de7d8fa28ce3d4891df3))
+* **research:** three-vessel harness and give-way cycle catalogue ([#196](https://github.com/mark-brannan/colregs-engine/issues/196)) ([fd35a72](https://github.com/mark-brannan/colregs-engine/commit/fd35a72d6d01bf6e06064085f74a6484fafd40e7))
+* **unified:** an other vessel's detection is optional ([#198](https://github.com/mark-brannan/colregs-engine/issues/198)) ([f3928a1](https://github.com/mark-brannan/colregs-engine/commit/f3928a1a28dab604cb1f3d927663094e590654c6))
+* **unified:** detections as a set, one shape for every vessel ([#187](https://github.com/mark-brannan/colregs-engine/issues/187)) ([7798bf2](https://github.com/mark-brannan/colregs-engine/commit/7798bf20f35d554ff510cdc1b13f02ec1544b9a0))
+* **vessels:** write reduceOthers and evaluateVessels ([#194](https://github.com/mark-brannan/colregs-engine/issues/194)) ([646bd07](https://github.com/mark-brannan/colregs-engine/commit/646bd07462e630dd062ca2c707291ccc701c2f7c))
+
+
+### Fixed
+
+* **conformance:** fail fast on a bad --sample ([#193](https://github.com/mark-brannan/colregs-engine/issues/193)) ([f2dd6f8](https://github.com/mark-brannan/colregs-engine/commit/f2dd6f8433ce881b60c06546817e6cc645a23315))
+
 ## [0.1.12](https://github.com/mark-brannan/colregs-engine/compare/v0.1.11...v0.1.12) (2026-10-31)
 
 
