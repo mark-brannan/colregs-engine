@@ -99,7 +99,9 @@ export interface CircumstancesVessel {
   hist?: History;
   /** Her detections of the others, keyed by each one's id. On an other it
    * may instead be one set, inline: self's detections of her, read as
-   * self's `detected` under her id. Her `observed` notes fill it too. */
+   * self's `detected` under her id. Her `observed` notes fill it too. Absent
+   * or empty, self's detection of her is unsaid and the pair carries no
+   * `geo:in_sight`. */
   detected?: Record<string, Detected> | Detected;
   /** Her notes: each thing she saw, heard or held. */
   observed?: Observed[];
@@ -350,6 +352,10 @@ function firstRange(notes: Note[]): number | undefined {
 interface View {
   /** Rule 3(k): either vessel observes the other visually. */
   inSight: boolean;
+  /** Whether either vessel says anything of detecting the other; an empty set
+   * says no more than an absent one, so the pair then carries no
+   * `geo:in_sight`. */
+  said: boolean;
   /** Self's bearing of her, and hers of self, each in its own frame. */
   selfBearing?: number;
   herBearing?: number;
@@ -383,11 +389,7 @@ function viewOf(c: Circumstances, i: number): View {
   const herNotes = notesOf(other, `others[${i}]`, self?.id);
   const detected = filled(keyed ?? inline, notes, `${where}: self's detections of her`);
   const hers = filled(herWritten, herNotes, `${where}: her detections of self`);
-  if (detected === undefined && hers === undefined) {
-    throw new Error(
-      `${where} is detected by no means: give self's detections of her in circumstances.self.detected under her id, inline in her detected, or as a note in either vessel's observed.`,
-    );
-  }
+  const said = [detected, hers].some((d) => d !== undefined && Object.keys(d).length > 0);
   // open: in sight when either vessel observes the other (3(k)'s "one can be
   // observed visually from the other"); requiring both is an `&&` here.
   const inSight = detected?.visual === true || hers?.visual === true;
@@ -398,14 +400,15 @@ function viewOf(c: Circumstances, i: number): View {
       ? undefined
       : mod360(from + b + 180 - to);
   const wrap = (b: number | undefined) => (b === undefined ? undefined : mod360(b));
-  const said = {
+  const bearings = {
     self: wrap(other.bearing_deg ?? firstBearing(notes)),
     her: wrap(other.geo?.['geo:rel_bearing_deg'] ?? firstBearing(herNotes)),
   };
   return {
     inSight,
-    selfBearing: said.self ?? across(said.her, herHeading, selfHeading),
-    herBearing: said.her ?? across(said.self, selfHeading, herHeading),
+    said,
+    selfBearing: bearings.self ?? across(bearings.her, herHeading, selfHeading),
+    herBearing: bearings.her ?? across(bearings.self, selfHeading, herHeading),
     range_nm: other.range_nm ?? firstRange(notes) ?? firstRange(herNotes),
     notes,
   };
@@ -513,7 +516,8 @@ const OWN_GEO: Record<keyof DirectionalGeometry, true> = {
 };
 
 function pairGeo(other: CircumstancesVessel, view: View): PairGeometry {
-  const geo: PairGeometry = { 'geo:in_sight': view.inSight };
+  const geo: PairGeometry = {};
+  if (view.said) geo['geo:in_sight'] = view.inSight;
   if (view.range_nm !== undefined) geo['geo:range_m'] = view.range_nm * NM_IN_M;
   // Every key not in her own frame is the pair's, unknown ones included, so
   // validateSituation names them instead of this dropping them.
@@ -830,7 +834,7 @@ export class Evaluation {
     const situation = situationFor(
       this.#c.self!,
       { ...other, fact },
-      inSight === undefined ? view : { ...view, inSight },
+      inSight === undefined ? view : { ...view, inSight, said: true },
       this.#c.conditions,
     );
     return evaluateCircumstances(situation, this.#opts);

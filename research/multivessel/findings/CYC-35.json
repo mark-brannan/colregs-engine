@@ -1,0 +1,157 @@
+{
+  "id": "CYC-35",
+  "cycle": "rule:13a > rule:18b_ii > rule:15a:keep_out_of_the_way",
+  "scenes": 137,
+  "cites": [
+    "13(a)",
+    "18(b)(ii)",
+    "15(a)"
+  ],
+  "status": "candidate",
+  "arcs": [
+    {
+      "from": "A",
+      "to": "B",
+      "entries": [
+        "rule:13a"
+      ],
+      "cites": [
+        "13(a)"
+      ],
+      "bearing_interval": "0-11.25"
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "entries": [
+        "rule:18b_ii"
+      ],
+      "cites": [
+        "18(b)(ii)"
+      ],
+      "bearing_interval": "0-11.25"
+    },
+    {
+      "from": "C",
+      "to": "A",
+      "entries": [
+        "rule:15a:keep_out_of_the_way"
+      ],
+      "cites": [
+        "15(a)"
+      ],
+      "bearing_interval": "0-11.25"
+    }
+  ],
+  "kinds": {
+    "A": "nuc",
+    "B": "sail, wind to starboard",
+    "C": "ram"
+  },
+  "vessels": {
+    "A": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:nuc",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 49.992452534689185,
+          "longitude": -1.405475278025052
+        },
+        "kin:heading_deg": 23.75
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "B": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:sail",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50,
+          "longitude": -1.4
+        },
+        "kin:heading_deg": 0,
+        "kin:wind_side": "wind_side:starboard"
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "C": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:ram",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50.01659203426079,
+          "longitude": -1.3977416881085174
+        },
+        "kin:heading_deg": 183.75
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    }
+  },
+  "pairs": {
+    "A-B": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 926.0129814194053,
+        "geo:in_sight": true
+      }
+    },
+    "B-C": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 1851.997572261109,
+        "geo:in_sight": true
+      }
+    },
+    "C-A": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 2740.50688287908,
+        "geo:in_sight": true
+      }
+    }
+  },
+  "bearings": {
+    "B off A": 1.2,
+    "C off A": 347.9,
+    "A off B": 205,
+    "C off B": 5,
+    "A off C": 7.9,
+    "B off C": 1.3
+  },
+  "prose": "A, nuc, heading 23.8°; B, sail, wind to starboard, heading 0°; C, ram, heading 183.8°. Bearings off A's bow B 1.2°, C 347.9°; off B's bow A 205°, C 5°; off C's bow A 7.9°, B 1.3°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 18(b)(ii); C keeps out of the way of A by 15(a)."
+}

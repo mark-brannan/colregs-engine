@@ -5,7 +5,7 @@
 // fixture suite replays fixtures/applicability-fixtures.json verbatim.
 //
 // Where the data leaves composition semantics to the consumer, the choices
-// made here are documented in docs/engine-notes.md (items 2-5 point at
+// made here are documented in colregs docs/engine-notes.md (items 2-5 point at
 // colregs ADR 0019, which owns them) and tested in
 // displays.test.ts. The engine never selects a display: every lawful
 // alternative is returned (REQ-MODEL-8 / REQ-CONS-3), ordered most specific
