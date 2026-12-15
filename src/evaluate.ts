@@ -604,6 +604,8 @@ export function appliedSignalsEntries(facts: FactRecord, opts: EvaluateOptions =
 // The order is a sort key, not a pairwise rule (#140): tuples compare
 // lexicographically, so the order is total and transitive whatever the
 // data, and concessions on different bases rank by the same specificity.
+// Gated facts are compared in fact-name order, so a new gated fact can
+// reorder displays that tied before.
 
 /** The bounds of one scalar gate, with the `not` arm already excluded. */
 interface ScalarGate {
@@ -658,14 +660,24 @@ export function gateKeysOf(ranks: readonly DisplayRank[]): string[] {
   return [...keys].sort();
 }
 
+/** A gate's tighter bound on one side as [value, strictness], smaller
+ * first: `strict` and `loose` are its `lt`/`lte` (or the negated `gt`/`gte`),
+ * and at equal value the strict one is tighter. No bound reads as Infinity. */
+function tighterBound(strict: number | undefined, loose: number | undefined): [number, number] {
+  if (strict !== undefined && (loose === undefined || strict <= loose)) return [strict, 0];
+  return [loose ?? Infinity, 1];
+}
+
 /** One concession's specificity, smaller first: more gates, then on each
- * fact of `keys` in turn the lower upper bound and the higher lower bound.
- * A fact the concession doesn't gate reads as unbounded. */
+ * fact of `keys` in turn the tighter upper bound and the tighter lower
+ * bound, a strict bound before a loose one at the same value. A fact the
+ * concession doesn't gate reads as unbounded. */
 function concessionKey(c: Concession, keys: readonly string[]): number[] {
   const key = [-Object.keys(c.gates).length];
   for (const k of keys) {
     const g = c.gates[k];
-    key.push(g?.lt ?? g?.lte ?? Infinity, -(g?.gt ?? g?.gte ?? -Infinity));
+    const neg = (v: number | undefined) => (v === undefined ? undefined : -v);
+    key.push(...tighterBound(g?.lt, g?.lte), ...tighterBound(neg(g?.gt), neg(g?.gte)));
   }
   return key;
 }

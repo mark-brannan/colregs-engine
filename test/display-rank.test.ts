@@ -82,6 +82,83 @@ describe('display order: a total order over every rank the data yields (#140)', 
   });
 });
 
+describe('display order: the tighter bound ranks first (#140)', () => {
+  const rank = (...gates: Concession['gates'][]): DisplayRank => ({
+    kept: 0,
+    concessions: gates.map((g, i) => ({ id: `c${i}`, gates: g })),
+  });
+  const L = 'fact:length_m';
+  // Each row: a tighter gate, then a looser one, on the same fact.
+  const tighter: [string, Concession['gates'], Concession['gates']][] = [
+    ['lower upper bound', { [L]: { lt: 12 } }, { [L]: { lt: 20 } }],
+    ['strict upper bound at equal value', { [L]: { lt: 12 } }, { [L]: { lte: 12 } }],
+    ['higher lower bound', { [L]: { gte: 50 } }, { [L]: { gte: 20 } }],
+    ['strict lower bound at equal value', { [L]: { gt: 50 } }, { [L]: { gte: 50 } }],
+    ['the tighter of lt and lte on one gate', { [L]: { lt: 12, lte: 12 } }, { [L]: { lte: 12 } }],
+    ['lte below lt on one gate', { [L]: { lt: 12, lte: 10 } }, { [L]: { lt: 11 } }],
+    ['the tighter of gt and gte on one gate', { [L]: { gt: 50, gte: 50 } }, { [L]: { gte: 50 } }],
+    ['gte above gt on one gate', { [L]: { gt: 50, gte: 52 } }, { [L]: { gt: 51 } }],
+    ['a bound over none', { [L]: { lt: 12 } }, { [L]: { gte: 0 } }],
+  ];
+  for (const [what, a, b] of tighter) {
+    it(what, () => {
+      const ranks = [rank(a), rank(b)];
+      const keys = gateKeysOf(ranks);
+      expect(compareKeys(rankKey(ranks[0], keys), rankKey(ranks[1], keys))).toBeLessThan(0);
+    });
+  }
+
+  it('over the data: a concession whose gates are no looser on any fact, and tighter on one, ranks first', () => {
+    // On one fact, -1 when a's bounds are at least as tight as b's and
+    // tighter in one; 1 the reverse; 0 equal; NaN when neither contains
+    // the other.
+    const upper = (g: Concession['gates'][string] | undefined): [number, number] =>
+      g?.lt !== undefined && (g.lte === undefined || g.lt <= g.lte)
+        ? [g.lt, 0]
+        : [g?.lte ?? Infinity, 1];
+    const lower = (g: Concession['gates'][string] | undefined): [number, number] =>
+      g?.gt !== undefined && (g.gte === undefined || g.gt >= g.gte)
+        ? [-g.gt, 0]
+        : [-(g?.gte ?? -Infinity), 1];
+    const side = (x: [number, number], y: [number, number]) =>
+      x[0] !== y[0] ? Math.sign(x[0] - y[0]) : Math.sign(x[1] - y[1]);
+    const dominance = (a: Concession, b: Concession): number => {
+      let sign = 0;
+      const facts = new Set([...Object.keys(a.gates), ...Object.keys(b.gates)]);
+      for (const f of facts) {
+        for (const s of [
+          side(upper(a.gates[f]), upper(b.gates[f])),
+          side(lower(a.gates[f]), lower(b.gates[f])),
+        ]) {
+          if (s === 0) continue;
+          if (sign !== 0 && s !== sign) return NaN;
+          sign = s;
+        }
+      }
+      return sign;
+    };
+    const ids = new Set(applicability.entries.map((e) => e.id));
+    const found = applicability.entries
+      .map((e) => concessionOf(e.id, e, e.modality, (r) => ids.has(r)))
+      .filter((c): c is Concession => c !== undefined);
+    const ranks = found.map((c) => ({ kept: 0, concessions: [c] }));
+    const keys = gateKeysOf(ranks);
+    let compared = 0;
+    for (const a of found) {
+      for (const b of found) {
+        const same = Object.keys(a.gates).length === Object.keys(b.gates).length;
+        if (!same || dominance(a, b) !== -1) continue;
+        compared++;
+        const ka = rankKey({ kept: 0, concessions: [a] }, keys);
+        const kb = rankKey({ kept: 0, concessions: [b] }, keys);
+        if (compareKeys(ka, kb) >= 0)
+          expect.fail(`${a.id} is tighter than ${b.id} but does not rank first`);
+      }
+    }
+    expect(compared).toBeGreaterThan(0);
+  });
+});
+
 describe('display order: a synthetic three-way chain (#140)', () => {
   // Bases P and Q; cA (below 20) and cC (below 12) concede P, cB (below 50)
   // concedes Q. The old rule tied cB with both cA and cC on no shared base
