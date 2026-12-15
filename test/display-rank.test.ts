@@ -232,6 +232,38 @@ describe('display order: concessions on different bases keep enumeration order (
     }
   });
 
+  it('a two-concession display listed first does not reorder later single-concession displays', () => {
+    const two: DisplayRank = {
+      kept: 0,
+      concessions: [
+        { id: 'cA', bases: ['P'], gates: { 'fact:length_m': { lt: 20 } } },
+        { id: 'cB', bases: ['Q'], gates: { 'fact:length_m': { lt: 20 } } },
+      ],
+    };
+    const onlyB = rank('cB', 'Q', 20);
+    const onlyA = rank('cA', 'P', 20);
+    const cols = rankColumnsOf([two, onlyB, onlyA]);
+    expect(compareKeys(rankKey(onlyB, cols), rankKey(onlyA, cols))).toBeLessThan(0);
+  });
+
+  it('two concessions on one base gating different facts tie, listed in either order', () => {
+    const a: DisplayRank = {
+      kept: 0,
+      concessions: [{ id: 'cA', bases: ['P'], gates: { 'fact:length_m': { lt: 20 } } }],
+    };
+    const b: DisplayRank = {
+      kept: 0,
+      concessions: [{ id: 'cB', bases: ['P'], gates: { 'fact:speed': { lt: 10 } } }],
+    };
+    for (const [first, second] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const cols = rankColumnsOf([first, second]);
+      expect(compareKeys(rankKey(first, cols), rankKey(second, cols))).toBeLessThan(0);
+    }
+  });
+
   it('a base joined to another by one concession ranks by specificity', () => {
     // cX concedes P and Q, so cA (on P) and cB (on Q) share its group.
     const join: DisplayRank = {

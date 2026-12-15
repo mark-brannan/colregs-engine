@@ -606,7 +606,9 @@ export function appliedSignalsEntries(facts: FactRecord, opts: EvaluateOptions =
 // data. Specificity never ranks concessions on different bases: each
 // concession's key opens with its base group (bases joined by any one
 // concession, so two sharing a base always share a group), numbered in
-// enumeration order, and the display's enumeration index closes the key.
+// enumeration order among displays of equal kept and concession count, and
+// the display's enumeration index closes the key. Concessions on one base
+// that gate different facts are incomparable and keep enumeration order.
 
 /** The bounds of one scalar gate, with the `not` arm already excluded. */
 interface ScalarGate {
@@ -657,17 +659,26 @@ export function concessionOf(
 
 /** The columns every concession key in one sort shares. */
 export interface RankColumns {
-  /** Every scalar fact a concession gates on, sorted. */
-  facts: string[];
-  /** Each conceded base's group number. */
-  groups: Map<string, number>;
+  /** Each conceded base's group: bases joined by any one concession share
+   * one, named by a representative base. */
+  groups: Map<string, string>;
+  /** Group and fact-set numbers, by first appearance among the displays
+   * of one bucket (same kept, same concession count), keyed by `numberKey`. */
+  numbers: Map<string, number>;
 }
+
+const bucketOf = (rank: DisplayRank): string => `${rank.kept}/${rank.concessions.length}`;
+const factSetOf = (c: Concession): string => Object.keys(c.gates).sort().join('\n');
+const numberKey = (bucket: string, kind: 'group' | 'facts', name: string): string =>
+  `${bucket}\0${kind}\0${name}`;
 
 /** The columns for sorting `ranks`, given in enumeration order. A
  * concession joins all its bases into one group, so two concessions that
- * share a base share a group; groups are numbered by first appearance. */
+ * share a base share a group. Groups, and the sets of facts concessions
+ * gate, are numbered by first appearance within a bucket of displays, the
+ * only displays whose keys ever compare past their kept and count, so a
+ * display of another bucket never reorders a pair. */
 export function rankColumnsOf(ranks: readonly DisplayRank[]): RankColumns {
-  const facts = new Set<string>();
   const parent = new Map<string, string>();
   const root = (b: string): string => {
     let r = b;
@@ -676,20 +687,28 @@ export function rankColumnsOf(ranks: readonly DisplayRank[]): RankColumns {
   };
   for (const r of ranks) {
     for (const c of r.concessions) {
-      for (const k of Object.keys(c.gates)) facts.add(k);
       for (const b of c.bases) if (!parent.has(b)) parent.set(b, b);
       for (const b of c.bases) parent.set(root(b), root(c.bases[0]));
     }
   }
-  const numbered = new Map<string, number>();
+  const seen = new Map<string, number>();
+  const counts = new Map<string, number>();
+  const number = (bucket: string, kind: 'group' | 'facts', name: string) => {
+    const key = numberKey(bucket, kind, name);
+    if (seen.has(key)) return;
+    const n = counts.get(`${bucket}\0${kind}`) ?? 0;
+    counts.set(`${bucket}\0${kind}`, n + 1);
+    seen.set(key, n);
+  };
   for (const r of ranks) {
+    const bucket = bucketOf(r);
     for (const c of r.concessions) {
-      const g = root(c.bases[0]);
-      if (!numbered.has(g)) numbered.set(g, numbered.size);
+      number(bucket, 'group', root(c.bases[0]));
+      number(bucket, 'facts', factSetOf(c));
     }
   }
-  const groups = new Map([...parent.keys()].map((b) => [b, numbered.get(root(b))!]));
-  return { facts: [...facts].sort(), groups };
+  const groups = new Map([...parent.keys()].map((b) => [b, root(b)]));
+  return { groups, numbers: seen };
 }
 
 /** A gate's tighter bound on one side as [value, strictness], smaller
@@ -701,16 +720,23 @@ function tighterBound(strict: number | undefined, loose: number | undefined): [n
 }
 
 /** One concession's key, smaller first: its base group, then specificity
- * within the group: more gates, then on each fact of `cols.facts` in turn
- * the tighter upper bound and the tighter lower bound, a strict bound
- * before a loose one at the same value. A fact the concession doesn't gate
- * reads as unbounded. */
-function concessionKey(c: Concession, cols: RankColumns): number[] {
-  const key = [cols.groups.get(c.bases[0])!, -Object.keys(c.gates).length];
-  for (const k of cols.facts) {
+ * within the group: more gates, then its fact set (concessions gating
+ * different facts are incomparable and tie to enumeration order), then,
+ * on each fact of that set in turn, the tighter upper bound and the
+ * tighter lower bound, a strict bound before a loose one at the same
+ * value. Two keys only reach their bounds when the fact sets are equal. */
+function concessionKey(c: Concession, cols: RankColumns, bucket: string): number[] {
+  const group = cols.groups.get(c.bases[0])!;
+  const facts = Object.keys(c.gates).sort();
+  const key = [
+    cols.numbers.get(numberKey(bucket, 'group', group))!,
+    -facts.length,
+    cols.numbers.get(numberKey(bucket, 'facts', factSetOf(c)))!,
+  ];
+  for (const k of facts) {
     const g = c.gates[k];
     const neg = (v: number | undefined) => (v === undefined ? undefined : -v);
-    key.push(...tighterBound(g?.lt, g?.lte), ...tighterBound(neg(g?.gt), neg(g?.gte)));
+    key.push(...tighterBound(g.lt, g.lte), ...tighterBound(neg(g.gt), neg(g.gte)));
   }
   return key;
 }
@@ -728,7 +754,9 @@ export function compareKeys(a: readonly number[], b: readonly number[]): number 
  * concessions, then its concessions' keys in order. `cols` is
  * rankColumnsOf every rank in the same sort. */
 export function rankKey(rank: DisplayRank, cols: RankColumns): number[] {
-  const concessions = rank.concessions.map((c) => concessionKey(c, cols)).sort(compareKeys);
+  const concessions = rank.concessions
+    .map((c) => concessionKey(c, cols, bucketOf(rank)))
+    .sort(compareKeys);
   return [-rank.kept, -rank.concessions.length, ...concessions.flat()];
 }
 
