@@ -69,7 +69,8 @@ export interface CircumstancesVessel {
   hist?: History;
   /** Her detections of the others, keyed by each one's id. On an other it
    * may instead be one set, inline: self's detections of her, read as
-   * self's `detected` under her id. */
+   * self's `detected` under her id. Absent or empty, self's detection of her
+   * is unsaid and the pair carries no `geo:in_sight`. */
   detected?: Record<string, Detected> | Detected;
   /** open: self's perception of her still rides on her, so these three are
    * refused on self; moving them under self, keyed by her id, changes
@@ -338,7 +339,10 @@ const OWN_GEO: Record<keyof DirectionalGeometry, true> = {
 
 function pairGeo(other: CircumstancesVessel, detected: Detected | undefined): PairGeometry {
   const geo: PairGeometry = {};
-  if (detected !== undefined) geo['geo:in_sight'] = detected.visual === true;
+  // An empty set says no more than an absent one, wherever it sits.
+  if (detected !== undefined && Object.keys(detected).length > 0) {
+    geo['geo:in_sight'] = detected.visual === true;
+  }
   if (other.range_nm !== undefined) geo['geo:range_m'] = other.range_nm * NM_IN_M;
   // Every key not in her own frame is the pair's, unknown ones included, so
   // validateSituation names them instead of this dropping them.

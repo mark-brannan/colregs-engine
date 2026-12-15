@@ -46,6 +46,25 @@ describe('appraisal', () => {
     );
   });
 
+  it.each<[string, (c: Circumstances) => Circumstances]>([
+    ['inline on her', (c) => ({ ...c, others: [{ ...c.others![0], detected: {} }] })],
+    [
+      "under self's map",
+      (c) => ({
+        ...c,
+        self: { ...c.self, id: 'self', detected: { A: {} } },
+        others: [{ ...c.others![0], id: 'A' }],
+      }),
+    ],
+  ])('an empty detected %s reads as unsaid, the same as none', (_name, withEmpty) => {
+    const { 'geo:in_sight': _, ...geo } = crossing.pair!.geo!;
+    const unsaid: Situation = { ...crossing, pair: { ...crossing.pair, geo } };
+    const { appraisal } = evaluate(withEmpty(circumstancesOf(unsaid)));
+    expect(JSON.parse(JSON.stringify(appraisal!.others[0].evaluation))).toEqual(
+      JSON.parse(JSON.stringify(evaluateCircumstances(unsaid))),
+    );
+  });
+
   it('per other, rests on the asserted fact and reads what evaluateCircumstances reads', () => {
     const { appraisal } = evaluate(circumstancesOf(crossing));
     expect(appraisal?.others).toHaveLength(1);
