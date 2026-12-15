@@ -87,3 +87,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261215t130448z
 - display order keeps engine-notes item 8 (option b) while ruling card 1796885818e70cb647 is open: concessions rank by specificity only within a base group; cross-base pairs follow enumeration order Undo: drop the base-group column from concessionKey and update engine-notes item 8 (option a) ([#191](https://github.com/mark-brannan/colregs-engine/pull/191))
+
+### 20261215t130504z
+- bases joined by one multi-base concession form one group, so two concessions linked only through a third rank by specificity; a sort key cannot leave them tied and stay transitive Undo: key concessions by a single base, not a joined group ([#191](https://github.com/mark-brannan/colregs-engine/pull/191))
