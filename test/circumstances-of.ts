@@ -8,10 +8,11 @@ export function circumstancesOf(s: Situation): Circumstances {
   const { 'geo:in_sight': inSight, 'geo:range_m': rangeM, ...rest } = s.pair?.geo ?? {};
   const { 'geo:rel_bearing_deg': bearing, ...selfGeo } = s.self.geo ?? {};
   const other: CircumstancesVessel = {
-    detected: inSight === false ? { radar: true } : { visual: true },
     fact: s.other!.fact,
     geo: { ...s.other!.geo, ...rest },
   };
+  // Absent in_sight stays absent: the record did not say how self knows her.
+  if (inSight !== undefined) other.detected = inSight ? { visual: true } : { radar: true };
   if (bearing !== undefined) other.bearing_deg = bearing;
   if (rangeM !== undefined) other.range_nm = rangeM / 1852;
   if (s.other!.kin) other.kin = s.other!.kin;
