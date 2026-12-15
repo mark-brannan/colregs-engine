@@ -1,7 +1,9 @@
 // #140: display order is a sort key, so it is a total order whatever the
-// data. Two nets: a property test over every display rank colregs' current
-// data can produce, and a synthetic three-way chain the old pairwise rule
-// sorted by enumeration order.
+// data. Nets: a property test over every display rank colregs' current
+// data can produce, the direction of specificity between concessions on one
+// base, a synthetic three-way chain the old pairwise rule sorted by
+// enumeration order, and cross-base pairs, which engine-notes item 8 leaves
+// in enumeration order.
 
 import applicabilityJson from 'colregs/data/applicability.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
@@ -9,7 +11,7 @@ import {
   compareKeys,
   concessionOf,
   evaluateSignals,
-  gateKeysOf,
+  rankColumnsOf,
   rankKey,
   type Concession,
   type DisplayRank,
@@ -24,10 +26,10 @@ const applicability = applicabilityJson as unknown as ApplicabilityData;
 // yields, so it grows with the data.
 function everyRank(data: ApplicabilityData): DisplayRank[] {
   const ids = new Set(data.entries.map((e) => e.id));
-  const found: { c: Concession; bases: string[] }[] = [];
+  const found: Concession[] = [];
   for (const e of data.entries) {
     const c = concessionOf(e.id, e, e.modality, (r) => ids.has(r));
-    if (c) found.push({ c, bases: e['rel:in_lieu_of'] ?? [] });
+    if (c) found.push(c);
   }
   const mayCarriers = data.entries.filter(
     (e) =>
@@ -43,15 +45,15 @@ function everyRank(data: ApplicabilityData): DisplayRank[] {
   }
   const ranks: DisplayRank[] = [];
   for (let kept = 0; kept <= mayCarriers; kept++) {
-    for (const s of sets) ranks.push({ kept, concessions: s.map((f) => f.c) });
+    for (const s of sets) ranks.push({ kept, concessions: s });
   }
   return ranks;
 }
 
 describe('display order: a total order over every rank the data yields (#140)', () => {
   const ranks = everyRank(applicability);
-  const keys = gateKeysOf(ranks);
-  const sortKeys = ranks.map((r) => rankKey(r, keys));
+  const cols = rankColumnsOf(ranks);
+  const sortKeys = ranks.map((r) => rankKey(r, cols));
   const cmp = (i: number, j: number) => Math.sign(compareKeys(sortKeys[i], sortKeys[j]));
 
   it('the data yields concessions and a kept carrier to rank', () => {
@@ -82,10 +84,10 @@ describe('display order: a total order over every rank the data yields (#140)', 
   });
 });
 
-describe('display order: the tighter bound ranks first (#140)', () => {
-  const rank = (...gates: Concession['gates'][]): DisplayRank => ({
+describe('display order: of two concessions on one base, the tighter bound ranks first (#140)', () => {
+  const rank = (gates: Concession['gates']): DisplayRank => ({
     kept: 0,
-    concessions: gates.map((g, i) => ({ id: `c${i}`, gates: g })),
+    concessions: [{ id: 'c', bases: ['B'], gates }],
   });
   const L = 'fact:length_m';
   // Each row: a tighter gate, then a looser one, on the same fact.
@@ -102,13 +104,14 @@ describe('display order: the tighter bound ranks first (#140)', () => {
   ];
   for (const [what, a, b] of tighter) {
     it(what, () => {
-      const ranks = [rank(a), rank(b)];
-      const keys = gateKeysOf(ranks);
-      expect(compareKeys(rankKey(ranks[0], keys), rankKey(ranks[1], keys))).toBeLessThan(0);
+      // Listed looser first, so enumeration order alone would fail.
+      const ranks = [rank(b), rank(a)];
+      const cols = rankColumnsOf(ranks);
+      expect(compareKeys(rankKey(ranks[1], cols), rankKey(ranks[0], cols))).toBeLessThan(0);
     });
   }
 
-  it('over the data: a concession whose gates are no looser on any fact, and tighter on one, ranks first', () => {
+  it('over the data: of two sharing a base, more gates, or gates no looser on any fact and tighter on one, rank first', () => {
     // On one fact, -1 when a's bounds are at least as tight as b's and
     // tighter in one; 1 the reverse; 0 equal; NaN when neither contains
     // the other.
@@ -142,17 +145,18 @@ describe('display order: the tighter bound ranks first (#140)', () => {
       .map((e) => concessionOf(e.id, e, e.modality, (r) => ids.has(r)))
       .filter((c): c is Concession => c !== undefined);
     const ranks = found.map((c) => ({ kept: 0, concessions: [c] }));
-    const keys = gateKeysOf(ranks);
+    const cols = rankColumnsOf(ranks);
     let compared = 0;
     for (const a of found) {
       for (const b of found) {
-        const same = Object.keys(a.gates).length === Object.keys(b.gates).length;
-        if (!same || dominance(a, b) !== -1) continue;
+        if (!a.bases.some((base) => b.bases.includes(base))) continue;
+        const more = Object.keys(a.gates).length - Object.keys(b.gates).length;
+        if (more < 0 || (more === 0 && dominance(a, b) !== -1)) continue;
         compared++;
-        const ka = rankKey({ kept: 0, concessions: [a] }, keys);
-        const kb = rankKey({ kept: 0, concessions: [b] }, keys);
+        const ka = rankKey({ kept: 0, concessions: [a] }, cols);
+        const kb = rankKey({ kept: 0, concessions: [b] }, cols);
         if (compareKeys(ka, kb) >= 0)
-          expect.fail(`${a.id} is tighter than ${b.id} but does not rank first`);
+          expect.fail(`${a.id} is more specific than ${b.id} but does not rank first`);
       }
     }
     expect(compared).toBeGreaterThan(0);
@@ -163,7 +167,8 @@ describe('display order: a synthetic three-way chain (#140)', () => {
   // Bases P and Q; cA (below 20) and cC (below 12) concede P, cB (below 50)
   // concedes Q. The old rule tied cB with both cA and cC on no shared base
   // while ranking cC over cA, so the order hung on entry order: listing cA,
-  // cB, cC put the looser cA first.
+  // cB, cC put the looser cA first. cB still ranks against neither (item 8),
+  // so where it lands follows enumeration; cC before cA holds in every order.
   const base = (id: string): Entry => ({
     id,
     jurisdiction: 'intl',
@@ -190,20 +195,83 @@ describe('display order: a synthetic three-way chain (#140)', () => {
         );
 
   for (const order of permutations(chain)) {
-    it(`entries ${order.map((e) => e.id).join(', ')}: one order, most specific first`, () => {
+    it(`entries ${order.map((e) => e.id).join(', ')}: cC before cA, base rules last`, () => {
       const data: ApplicabilityData = {
         known_omissions: [],
         entries: [base('P'), base('Q'), ...order],
       };
       const displays = evaluateSignals({ 'fact:length_m': 5 }, { data }).displays;
-      expect(displays.map((d) => d.entries)).toEqual([
+      const at = (...entries: string[]) =>
+        displays.findIndex((d) => JSON.stringify(d.entries) === JSON.stringify(entries));
+      expect(displays.slice(0, 2).map((d) => d.entries)).toEqual([
         ['cB', 'cC'],
         ['cA', 'cB'],
-        ['Q', 'cC'],
-        ['Q', 'cA'],
-        ['P', 'cB'],
-        ['P', 'Q'],
       ]);
+      expect(at('Q', 'cC')).toBeLessThan(at('Q', 'cA'));
+      expect(at('P', 'cB')).toBeGreaterThan(1);
+      expect(displays.at(-1)!.entries).toEqual(['P', 'Q']);
     });
   }
+});
+
+describe('display order: concessions on different bases keep enumeration order (item 8)', () => {
+  const rank = (id: string, base: string, lt: number): DisplayRank => ({
+    kept: 0,
+    concessions: [{ id, bases: [base], gates: { 'fact:length_m': { lt } } }],
+  });
+
+  it('the first enumerated ranks first, tighter or not', () => {
+    for (const [first, second] of [
+      [rank('cA', 'P', 12), rank('cB', 'Q', 50)],
+      [rank('cA', 'P', 50), rank('cB', 'Q', 12)],
+      [rank('cB', 'Q', 12), rank('cA', 'P', 50)],
+      [rank('cB', 'Q', 50), rank('cA', 'P', 12)],
+    ]) {
+      const cols = rankColumnsOf([first, second]);
+      expect(compareKeys(rankKey(first, cols), rankKey(second, cols))).toBeLessThan(0);
+    }
+  });
+
+  it('a base joined to another by one concession ranks by specificity', () => {
+    // cX concedes P and Q, so cA (on P) and cB (on Q) share its group.
+    const join: DisplayRank = {
+      kept: 0,
+      concessions: [{ id: 'cX', bases: ['P', 'Q'], gates: { 'fact:length_m': { lt: 30 } } }],
+    };
+    const loose = rank('cA', 'P', 50);
+    const tight = rank('cB', 'Q', 12);
+    const cols = rankColumnsOf([loose, tight, join]);
+    expect(cols.groups.get('P')).toBe(cols.groups.get('Q'));
+    expect(compareKeys(rankKey(tight, cols), rankKey(loose, cols))).toBeLessThan(0);
+  });
+
+  it('through evaluateSignals: swapping the bounds leaves the order alone', () => {
+    const entry = (id: string, of: string | undefined, lt?: number): Entry => ({
+      id,
+      jurisdiction: 'intl',
+      cite: id,
+      when: lt === undefined ? {} : { 'fact:length_m': { lt } },
+      lights: [],
+      modality: of === undefined ? 'modality:shall' : 'modality:may',
+      ...(of === undefined ? {} : { 'rel:in_lieu_of': [of] }),
+    });
+    const orderWith = (a: number, b: number) =>
+      evaluateSignals(
+        { 'fact:length_m': 5 },
+        {
+          data: {
+            known_omissions: [],
+            entries: [
+              entry('P', undefined),
+              entry('Q', undefined),
+              entry('cA', 'P', a),
+              entry('cB', 'Q', b),
+            ],
+          },
+        },
+      ).displays.map((d) => d.entries);
+    const tightA = orderWith(12, 50);
+    expect(tightA.length).toBe(4);
+    expect(orderWith(50, 12)).toEqual(tightA);
+  });
 });
