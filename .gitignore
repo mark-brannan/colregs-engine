@@ -12,3 +12,9 @@ research/kinematics/out/
 
 # Finished --full pieces, resumable (research/conformance/run.ts)
 research/conformance/.runs/
+
+# Python package (python/)
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
