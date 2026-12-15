@@ -35,6 +35,36 @@ const crossing = fixture('crossing: self power-driven');
 const wig = fixture('18(f)(i) overrides 18(a)(iv)');
 
 describe('appraisal', () => {
+  it('an other with no detected reads what evaluateCircumstances reads with no geo:in_sight', () => {
+    const { 'geo:in_sight': _, ...geo } = crossing.pair!.geo!;
+    const unsaid: Situation = { ...crossing, pair: { ...crossing.pair, geo } };
+    const c = circumstancesOf(unsaid);
+    expect(c.others![0].detected).toBeUndefined();
+    const { appraisal } = evaluate(c);
+    expect(JSON.parse(JSON.stringify(appraisal!.others[0].evaluation))).toEqual(
+      JSON.parse(JSON.stringify(evaluateCircumstances(unsaid))),
+    );
+  });
+
+  it.each<[string, (c: Circumstances) => Circumstances]>([
+    ['inline on her', (c) => ({ ...c, others: [{ ...c.others![0], detected: {} }] })],
+    [
+      "under self's map",
+      (c) => ({
+        ...c,
+        self: { ...c.self, id: 'self', detected: { A: {} } },
+        others: [{ ...c.others![0], id: 'A' }],
+      }),
+    ],
+  ])('an empty detected %s reads as unsaid, the same as none', (_name, withEmpty) => {
+    const { 'geo:in_sight': _, ...geo } = crossing.pair!.geo!;
+    const unsaid: Situation = { ...crossing, pair: { ...crossing.pair, geo } };
+    const { appraisal } = evaluate(withEmpty(circumstancesOf(unsaid)));
+    expect(JSON.parse(JSON.stringify(appraisal!.others[0].evaluation))).toEqual(
+      JSON.parse(JSON.stringify(evaluateCircumstances(unsaid))),
+    );
+  });
+
   it('per other, rests on the asserted fact and reads what evaluateCircumstances reads', () => {
     const { appraisal } = evaluate(circumstancesOf(crossing));
     expect(appraisal?.others).toHaveLength(1);
@@ -171,20 +201,6 @@ describe('validation, in evaluate() before any reading', () => {
 
   it.each<[string, () => unknown, RegExp]>([
     [
-      'an other detected by no means',
-      () => evaluate({ others: [{ fact: sloop }] }),
-      /detected by no means/,
-    ],
-    [
-      'an other whose only detected is her own, of self',
-      () =>
-        evaluate({
-          self,
-          others: [{ id: 'A', fact: sloop, detected: { self: { visual: true } } }],
-        }),
-      /detected by no means/,
-    ],
-    [
       'an unknown means',
       () => evaluate({ others: [{ ...other, detected: { sight: true } as never }] }),
       /unknown means 'sight'/,
@@ -215,11 +231,6 @@ describe('validation, in evaluate() before any reading', () => {
           others: [{ ...other, id: 'A', detected: { Z: { visual: true } } as never }],
         }),
       /names 'Z'/,
-    ],
-    [
-      'an empty detected on an other, which is an empty map',
-      () => evaluate({ self, others: [{ id: 'A', fact: sloop, detected: {} }] }),
-      /detected by no means/,
     ],
     [
       "self's detections of her given twice",
@@ -288,6 +299,29 @@ describe('validation, in evaluate() before any reading', () => {
     ],
   ])('%s throws', (_name, call, message) => {
     expect(call).toThrow(message);
+  });
+
+  it.each<[string, Circumstances]>([
+    ['an other with no detected', { self: { fact: sloop }, others: [{ fact: sloop }] }],
+    [
+      'an other whose only detected is her own, of self',
+      {
+        self: { id: 'self', fact: sloop },
+        others: [{ id: 'A', fact: sloop, detected: { self: { visual: true } } }],
+      },
+    ],
+    [
+      'an empty detected on an other, which is an empty map',
+      { self: { id: 'self', fact: sloop }, others: [{ id: 'A', fact: sloop, detected: {} }] },
+    ],
+  ])('%s is accepted: self’s detection of her is unsaid', (_name, c) => {
+    expect(() => evaluate(c).appraisal).not.toThrow();
+  });
+
+  it('observed lights on an other with no detected still throw: Rule 11 reads in sight only', () => {
+    expect(() =>
+      evaluate({ others: [{ fact: sloop, observed: { lights: ['masthead'] } }] }),
+    ).toThrow(/need detected.visual true/);
   });
 
   it('a fact and an observed may coexist on one other', () => {
