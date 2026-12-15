@@ -9,16 +9,21 @@ import colregs
 import colregs_engine
 
 
-def _cases(name):
-    return json.loads((colregs.FIXTURES / name).read_text())["cases"]
+def _load(name):
+    return json.loads((colregs.FIXTURES / name).read_text())
 
 
-def _replay(verb, cases, key):
+def _ids(expect):
+    return sorted(e if isinstance(e, str) else e["entry"] for e in expect)
+
+
+def _replay(verb, cases, given):
     return [
         pytest.param(
             verb,
-            case[key],
+            given(case),
             case["expect"],
+            case.get("status", "binding") == "binding",
             id=case["name"],
             marks=pytest.mark.xfail(raises=NotImplementedError, strict=True),
         )
@@ -26,8 +31,9 @@ def _replay(verb, cases, key):
     ]
 
 
-SIGNALS = _cases("applicability-fixtures.json")
-SITUATIONS = _cases("situation-fixtures.json")
+SIGNAL_FILE = _load("applicability-fixtures.json")
+SIGNALS = SIGNAL_FILE["cases"]
+SITUATIONS = _load("situation-fixtures.json")["cases"]
 
 
 def test_fixtures_ship():
@@ -35,19 +41,30 @@ def test_fixtures_ship():
 
 
 @pytest.mark.parametrize(
-    "verb,given,expect",
-    _replay(colregs_engine.evaluate_signals, SIGNALS, "facts"),
+    "verb,given,expect,binding",
+    _replay(
+        colregs_engine.evaluate_signals,
+        SIGNALS,
+        lambda c: (c["facts"], c.get("jurisdiction", SIGNAL_FILE["jurisdiction"])),
+    ),
 )
-def test_signals(verb, given, expect):
-    verb(given)
+def test_signals(verb, given, expect, binding):
+    facts, jurisdiction = given
+    result = verb(facts, jurisdiction=jurisdiction)
+    assert _ids(result["applied"]) == _ids(expect)
 
 
+# An illustrative situation case fixes shape only: its expect is not asserted.
 @pytest.mark.parametrize(
-    "verb,given,expect",
-    _replay(colregs_engine.evaluate_circumstances, SITUATIONS, "situation"),
+    "verb,given,expect,binding",
+    _replay(
+        colregs_engine.evaluate_circumstances, SITUATIONS, lambda c: c["situation"]
+    ),
 )
-def test_situations(verb, given, expect):
-    verb(given)
+def test_situations(verb, given, expect, binding):
+    result = verb(given)
+    if binding:
+        assert _ids(result["applied"]) == _ids(expect)
 
 
 @pytest.mark.parametrize(
