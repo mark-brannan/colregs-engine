@@ -1,12 +1,14 @@
-"""Replays colregs' JSON fixtures against the verbs. Until a verb is
-written every case is an expected failure on NotImplementedError."""
+"""Replays colregs' JSON fixtures through `evaluate`. Until it is written
+every case is an expected failure on NotImplementedError."""
 
 import json
 
 import pytest
 
 import colregs
-import colregs_engine
+from colregs_engine import evaluate
+
+NM_IN_M = 1852
 
 
 def _load(name):
@@ -25,10 +27,34 @@ def _assert_applied(result, expect):
             assert result["modalities"][e["entry"]] == e["modality"]
 
 
-def _replay(verb, cases, given):
+def _vessel(v):
+    return {k: v[k] for k in ("fact", "kin", "act", "hist", "geo") if k in v}
+
+
+def _circumstances(situation):
+    """A two-vessel Situation as Circumstances: the inverse of the
+    TypeScript `situationFor`, so the appraisal of the one other rebuilds it."""
+    pair = situation.get("pair", {})
+    pair_geo = dict(pair.get("geo", {}))
+    other = _vessel(situation["other"])
+    if "geo:in_sight" in pair_geo:
+        other["detected"] = {"visual": pair_geo.pop("geo:in_sight")}
+    if "geo:range_m" in pair_geo:
+        other["range_nm"] = pair_geo.pop("geo:range_m") / NM_IN_M
+    if pair_geo:
+        other["geo"] = {**other.get("geo", {}), **pair_geo}
+    c = {
+        "self": _vessel(situation["self"]),
+        "others": [other] + [_vessel(o) for o in situation.get("others", [])],
+    }
+    if "env" in pair:
+        c["conditions"] = pair["env"]
+    return c
+
+
+def _replay(cases, given):
     return [
         pytest.param(
-            verb,
             given(case),
             case["expect"],
             case.get("status", "binding") == "binding",
@@ -50,43 +76,27 @@ def test_fixtures_ship():
 
 
 @pytest.mark.parametrize(
-    "verb,given,expect,binding,roles",
+    "given,expect,binding,roles",
     _replay(
-        colregs_engine.evaluate_signals,
         SIGNALS,
         lambda c: (c["facts"], c.get("jurisdiction", SIGNAL_FILE["jurisdiction"])),
     ),
 )
-def test_signals(verb, given, expect, binding, roles):
+def test_signals(given, expect, binding, roles):
     facts, jurisdiction = given
-    result = verb(facts, jurisdiction=jurisdiction)
+    result = evaluate({"self": {"fact": facts}}, jurisdiction=jurisdiction).signals
     _assert_applied(result, expect)
 
 
 # An illustrative situation case fixes shape only: its expect is not asserted.
 # A binding case carrying `roles` also binds the pooled roles (ADR 0016).
 @pytest.mark.parametrize(
-    "verb,given,expect,binding,roles",
-    _replay(
-        colregs_engine.evaluate_circumstances, SITUATIONS, lambda c: c["situation"]
-    ),
+    "given,expect,binding,roles",
+    _replay(SITUATIONS, lambda c: _circumstances(c["situation"])),
 )
-def test_situations(verb, given, expect, binding, roles):
-    result = verb(given)
+def test_appraisal(given, expect, binding, roles):
+    result = evaluate(given).appraisal["others"][0]["evaluation"]
     if binding:
         _assert_applied(result, expect)
         if roles is not None:
             assert result["roles"] == roles
-
-
-@pytest.mark.parametrize(
-    "verb",
-    [
-        colregs_engine.evaluate_compliance,
-        colregs_engine.evaluate_rule2_departure,
-        colregs_engine.evaluate,
-    ],
-)
-def test_unwritten_verbs_raise(verb):
-    with pytest.raises(NotImplementedError):
-        verb({})
