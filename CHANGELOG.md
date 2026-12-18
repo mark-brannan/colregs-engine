@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.14](https://github.com/mark-brannan/colregs-engine/compare/v0.1.13...v0.1.14) (2026-12-18)
+
+
+### Added
+
+* **python:** stubbed colregs_engine package under python/ ([#199](https://github.com/mark-brannan/colregs-engine/issues/199)) ([7fa5d83](https://github.com/mark-brannan/colregs-engine/commit/7fa5d83e7d1491d64a351256d157f385ad3d416c))
+
 ## [0.1.13](https://github.com/mark-brannan/colregs-engine/compare/v0.1.12...v0.1.13) (2026-12-15)
 
 
