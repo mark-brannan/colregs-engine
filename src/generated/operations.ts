@@ -42,6 +42,8 @@ export interface OperationsManifest {
          */
         case_inputs: string[];
         expect?: SchemaRef;
+        lift?: string;
+        reading?: string;
       }[];
     };
   };

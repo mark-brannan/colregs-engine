@@ -40,6 +40,7 @@ export const FACT_SPEC = {
   'fact:nearing_obscured_bend': { kind: 'boolean' },
   'fact:manned': { kind: 'boolean' },
   'fact:partly_submerged': { kind: 'boolean' },
+  'fact:dracone': { kind: 'boolean' },
   'fact:tow_display_impracticable': { kind: 'boolean' },
   'fact:obstruction_side': { kind: 'enum', values: ['obstruction_side:port', 'obstruction_side:starboard'] },
   'fact:time': { kind: 'enum', values: ['time:day', 'time:night'] },
