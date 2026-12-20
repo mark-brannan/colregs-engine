@@ -93,3 +93,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t003836z
 - Test fails on any unrelated option in the gap, even one that never applies to the same boat PR closes #140 Undo: narrow the filter; reopen the issue ([#203](https://github.com/mark-brannan/colregs-engine/pull/203))
+
+### 20261220t010836z
+- Paragraph type covers convention and CEVNI article rows Undo: Paragraphs[string], convention rows only ([#204](https://github.com/mark-brannan/colregs-engine/pull/204))
