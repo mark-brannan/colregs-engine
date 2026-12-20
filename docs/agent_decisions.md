@@ -90,3 +90,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261215t130504z
 - bases joined by one multi-base concession form one group, so two concessions linked only through a third rank by specificity; a sort key cannot leave them tied and stay transitive Undo: key concessions by a single base, not a joined group ([#191](https://github.com/mark-brannan/colregs-engine/pull/191))
+
+### 20261220t003836z
+- Test fails on any unrelated option in the gap, even one that never applies to the same boat PR closes #140 Undo: narrow the filter; reopen the issue ([#203](https://github.com/mark-brannan/colregs-engine/pull/203))
