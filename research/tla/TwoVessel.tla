@@ -113,7 +113,6 @@ Role(v) == RoleOf(v, geo, vis, hist)
 GiveWay(v) == Role(v) = "give-way"
 StandOn(v) == Role(v) = "stand-on"
 Fog == vis = "fog" /\ geo # Clear
-Noncompliant == \E v \in V : GiveWay(v) /\ due /\ ~acted[v]
 Binding == Q31 = "binding" \/ admits
 Toward(v) == IF stb[v] THEN "stbd" ELSE "port"
 \* 19(d)(i)'s exception: Rule 13's sector, read inside Section III.
