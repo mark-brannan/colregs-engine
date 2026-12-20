@@ -33,6 +33,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # ci.yml's test and conformance-sample jobs run the same steps in under
+    # 5 minutes together. Past this, something hangs: read the log.
+    timeout-minutes: 5
     # workflow_dispatch can target a branch, not just a tag. A branch named
     # to match package.json's version (e.g. "v0.1.1") would pass the tag
     # check below despite not being an actual release tag -- npm trusted
