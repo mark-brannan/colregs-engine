@@ -336,6 +336,7 @@ describe('the encoding against Z3', () => {
       'fact:activity': 'activity:none',
       'fact:beam_m': 2,
       'fact:composite_unit': false,
+      'fact:dracone': false,
       'fact:full_display_impracticable': false,
       'fact:gear_extent_m': 0,
       'fact:length_m': 6,

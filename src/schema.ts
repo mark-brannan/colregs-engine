@@ -109,8 +109,9 @@ export type LightDef = LightsData['lights'][string];
 /** A light's horizontal arc of visibility. */
 export type Arc = NonNullable<LightDef['arc']>;
 
-/** One rule paragraph from data/rules.json. */
-export type Paragraph = RulesData['paragraphs'][string];
+/** One paragraph from data/rules.json: a convention row (`rule`) or an
+ * article row (`chapter`, `article`), by its skeleton's root grammar. */
+export type Paragraph = RulesData['skeletons'][string]['paragraphs'][string];
 
 /** The engine interface colregs owns (ADR 0014, data/operations.json).
  * `colregs-engine` itself is checked against this in src/index.ts. */
