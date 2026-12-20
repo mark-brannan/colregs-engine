@@ -102,3 +102,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t022345z
 - research/tla/run.ts: a timed-out TLC pass prints TIME and the run exits 3; a disagreement exits 1 Undo: revert the report() change in 3ef7d67 ([#190](https://github.com/mark-brannan/colregs-engine/pull/190))
+
+### 20261220t030913z
+- Drop the pinned total record count from the modifier-refinement test Undo: revert test/enumerate-modifier-refinement.test.ts ([#206](https://github.com/mark-brannan/colregs-engine/pull/206))
