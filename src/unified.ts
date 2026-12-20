@@ -69,7 +69,8 @@ export interface CircumstancesVessel {
   hist?: History;
   /** Her detections of the others, keyed by each one's id. On an other it
    * may instead be one set, inline: self's detections of her, read as
-   * self's `detected` under her id. */
+   * self's `detected` under her id. Absent or empty, self's detection of her
+   * is unsaid and the pair carries no `geo:in_sight`. */
   detected?: Record<string, Detected> | Detected;
   /** open: self's perception of her still rides on her, so these three are
    * refused on self; moving them under self, keyed by her id, changes
@@ -212,8 +213,7 @@ function sourcesOf(
     other.id !== undefined && map !== undefined && Object.hasOwn(map, other.id)
       ? map[other.id]
       : undefined;
-  const inline =
-    isRecord(other.detected) && isInline(other.detected) ? other.detected : undefined;
+  const inline = isRecord(other.detected) && isInline(other.detected) ? other.detected : undefined;
   return { keyed, inline };
 }
 
@@ -276,12 +276,9 @@ function checkOther(other: unknown, i: number, c: Circumstances, ids: ReadonlySe
       `${where}: self's detections of her are given twice, in circumstances.self.detected['${vessel.id}'] and inline; give one.`,
     );
   }
+  // Absent, self's detection of her is unsaid: the pair carries no
+  // geo:in_sight, as evaluateCircumstances reads a Situation without one.
   const detected = keyed ?? inline;
-  if (detected === undefined) {
-    throw new Error(
-      `${where} is detected by no means: give self's detections of her in circumstances.self.detected under her id, or inline in her detected.`,
-    );
-  }
   if (other.fact === undefined && other.observed === undefined) {
     throw new Error(`${where} needs a fact, an observed, or both.`);
   }
@@ -290,7 +287,7 @@ function checkOther(other: unknown, i: number, c: Circumstances, ids: ReadonlySe
   // disagreement between them is the indication's finding, not an error.
   // Forbidding it is one throw here.
   const observed = other.observed as Observed | undefined;
-  if (detected.visual !== true && seen(observed)) {
+  if (detected?.visual !== true && seen(observed)) {
     throw new Error(
       `${where}: lights or shapes observed need detected.visual true; Rule 11 reads in sight only.`,
     );
@@ -340,8 +337,12 @@ const OWN_GEO: Record<keyof DirectionalGeometry, true> = {
   'geo:windward': true,
 };
 
-function pairGeo(other: CircumstancesVessel, detected: Detected): PairGeometry {
-  const geo: PairGeometry = { 'geo:in_sight': detected.visual === true };
+function pairGeo(other: CircumstancesVessel, detected: Detected | undefined): PairGeometry {
+  const geo: PairGeometry = {};
+  // An empty set says no more than an absent one, wherever it sits.
+  if (detected !== undefined && Object.keys(detected).length > 0) {
+    geo['geo:in_sight'] = detected.visual === true;
+  }
   if (other.range_nm !== undefined) geo['geo:range_m'] = other.range_nm * NM_IN_M;
   // Every key not in her own frame is the pair's, unknown ones included, so
   // validateSituation names them instead of this dropping them.
@@ -363,7 +364,7 @@ function ownGeo(other: CircumstancesVessel): DirectionalGeometry | undefined {
 export function situationFor(
   self: CircumstancesVessel,
   other: CircumstancesVessel,
-  detected: Detected,
+  detected: Detected | undefined,
   conditions?: Environment,
 ): Situation {
   const ownSelf = self.geo as DirectionalGeometry | undefined;
@@ -425,8 +426,7 @@ export class Evaluation {
         if (fact === undefined) {
           return { restedOn, because: `other vessel not asserted; see indicated[${i}]` };
         }
-        // Validation guarantees a set per other, so the fallback never runs.
-        const detected = detectionsOf(this.#c, other) ?? {};
+        const detected = detectionsOf(this.#c, other);
         const situation = situationFor(self, { ...other, fact }, detected, this.#c.conditions);
         return { restedOn, evaluation: evaluateCircumstances(situation, this.#opts) };
       });

@@ -13,6 +13,7 @@ import {
 } from '../src/index';
 import type { Circumstances, CircumstancesVessel, Situation } from '../src/index';
 import type { ApplicabilityData } from '../src/types';
+import { circumstancesOf } from './circumstances-of';
 
 const fixtures = situationFixturesJson as unknown as {
   cases: { name: string; situation: Situation }[];
@@ -22,26 +23,6 @@ const fixture = (prefix: string): Situation => {
   if (!c) throw new Error(`no fixture case starts with ${prefix}`);
   return c.situation;
 };
-
-/** A two-vessel fixture as circumstances: the other's bearing moves from
- * self's own frame to her, the pair's range to her too, and in_sight to a
- * detection inline on her. */
-function circumstancesOf(s: Situation): Circumstances {
-  const { 'geo:in_sight': inSight, 'geo:range_m': rangeM, ...rest } = s.pair?.geo ?? {};
-  const { 'geo:rel_bearing_deg': bearing, ...selfGeo } = s.self.geo ?? {};
-  const other: CircumstancesVessel = {
-    detected: inSight === false ? { radar: true } : { visual: true },
-    fact: s.other!.fact,
-    geo: { ...s.other!.geo, ...rest },
-  };
-  if (bearing !== undefined) other.bearing_deg = bearing;
-  if (rangeM !== undefined) other.range_nm = rangeM / 1852;
-  if (s.other!.kin) other.kin = s.other!.kin;
-  if (s.other!.hist) other.hist = s.other!.hist;
-  const self = { ...s.self, geo: Object.keys(selfGeo).length ? selfGeo : undefined };
-  if (self.geo === undefined) delete self.geo;
-  return { self, others: [other], conditions: s.pair?.env };
-}
 
 const sloop = {
   'fact:propulsion': 'propulsion:sail',
@@ -54,6 +35,36 @@ const crossing = fixture('crossing: self power-driven');
 const wig = fixture('18(f)(i) overrides 18(a)(iv)');
 
 describe('appraisal', () => {
+  it('an other with no detected reads what evaluateCircumstances reads with no geo:in_sight', () => {
+    const { 'geo:in_sight': _, ...geo } = crossing.pair!.geo!;
+    const unsaid: Situation = { ...crossing, pair: { ...crossing.pair, geo } };
+    const c = circumstancesOf(unsaid);
+    expect(c.others![0].detected).toBeUndefined();
+    const { appraisal } = evaluate(c);
+    expect(JSON.parse(JSON.stringify(appraisal!.others[0].evaluation))).toEqual(
+      JSON.parse(JSON.stringify(evaluateCircumstances(unsaid))),
+    );
+  });
+
+  it.each<[string, (c: Circumstances) => Circumstances]>([
+    ['inline on her', (c) => ({ ...c, others: [{ ...c.others![0], detected: {} }] })],
+    [
+      "under self's map",
+      (c) => ({
+        ...c,
+        self: { ...c.self, id: 'self', detected: { A: {} } },
+        others: [{ ...c.others![0], id: 'A' }],
+      }),
+    ],
+  ])('an empty detected %s reads as unsaid, the same as none', (_name, withEmpty) => {
+    const { 'geo:in_sight': _, ...geo } = crossing.pair!.geo!;
+    const unsaid: Situation = { ...crossing, pair: { ...crossing.pair, geo } };
+    const { appraisal } = evaluate(withEmpty(circumstancesOf(unsaid)));
+    expect(JSON.parse(JSON.stringify(appraisal!.others[0].evaluation))).toEqual(
+      JSON.parse(JSON.stringify(evaluateCircumstances(unsaid))),
+    );
+  });
+
   it('per other, rests on the asserted fact and reads what evaluateCircumstances reads', () => {
     const { appraisal } = evaluate(circumstancesOf(crossing));
     expect(appraisal?.others).toHaveLength(1);
@@ -190,20 +201,6 @@ describe('validation, in evaluate() before any reading', () => {
 
   it.each<[string, () => unknown, RegExp]>([
     [
-      'an other detected by no means',
-      () => evaluate({ others: [{ fact: sloop }] }),
-      /detected by no means/,
-    ],
-    [
-      'an other whose only detected is her own, of self',
-      () =>
-        evaluate({
-          self,
-          others: [{ id: 'A', fact: sloop, detected: { self: { visual: true } } }],
-        }),
-      /detected by no means/,
-    ],
-    [
       'an unknown means',
       () => evaluate({ others: [{ ...other, detected: { sight: true } as never }] }),
       /unknown means 'sight'/,
@@ -234,11 +231,6 @@ describe('validation, in evaluate() before any reading', () => {
           others: [{ ...other, id: 'A', detected: { Z: { visual: true } } as never }],
         }),
       /names 'Z'/,
-    ],
-    [
-      'an empty detected on an other, which is an empty map',
-      () => evaluate({ self, others: [{ id: 'A', fact: sloop, detected: {} }] }),
-      /detected by no means/,
     ],
     [
       "self's detections of her given twice",
@@ -307,6 +299,29 @@ describe('validation, in evaluate() before any reading', () => {
     ],
   ])('%s throws', (_name, call, message) => {
     expect(call).toThrow(message);
+  });
+
+  it.each<[string, Circumstances]>([
+    ['an other with no detected', { self: { fact: sloop }, others: [{ fact: sloop }] }],
+    [
+      'an other whose only detected is her own, of self',
+      {
+        self: { id: 'self', fact: sloop },
+        others: [{ id: 'A', fact: sloop, detected: { self: { visual: true } } }],
+      },
+    ],
+    [
+      'an empty detected on an other, which is an empty map',
+      { self: { id: 'self', fact: sloop }, others: [{ id: 'A', fact: sloop, detected: {} }] },
+    ],
+  ])('%s is accepted: self’s detection of her is unsaid', (_name, c) => {
+    expect(() => evaluate(c).appraisal).not.toThrow();
+  });
+
+  it('observed lights on an other with no detected still throw: Rule 11 reads in sight only', () => {
+    expect(() =>
+      evaluate({ others: [{ fact: sloop, observed: { lights: ['masthead'] } }] }),
+    ).toThrow(/need detected.visual true/);
   });
 
   it('a fact and an observed may coexist on one other', () => {

@@ -2,7 +2,7 @@
 // `scope`, `classification` and `precedence` entries say about one situation.
 // Written from colregs ADR 0005 (the situation record and its namespace),
 // ADR 0016 (two frames, pooled, resolved, then roles), ADR 0019 point 1
-// (how far rel:overrides reaches) and docs/engine-notes.md items 9-13 — not
+// (how far rel:overrides reaches) and colregs docs/engine-notes.md items 9-13 — not
 // from src/circumstances.ts, and not importing it. Its only job is to be a
 // second opinion for the Part B conformance check; src/circumstances.ts is the
 // engine under test.

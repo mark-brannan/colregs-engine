@@ -13,6 +13,7 @@ Related packages:
 
 - [colregs](https://github.com/mark-brannan/colregs) - the data and JSON Schema
 - [colregs-engine](https://github.com/mark-brannan/colregs-engine) - the engine that evaluates rules
+- [python/](python/) - the engine's Python package, `colregs_engine` (stub)
 - [colregs-mcp](https://github.com/mark-brannan/colregs-mcp) - an MCP server so AI can use the engine
 - [nav-wright](https://github.com/mark-brannan/nav-wright) - draws vessels and displays (stub)
 - [searoom](https://github.com/mark-brannan/searoom) - a study tool demo
@@ -144,7 +145,7 @@ which is what the next section is about.
   could settle Rule 25(b) against 25(c). Narrowing the set would take a fact
   the engine is not given. Composition itself is a different matter — the
   engine makes the judgment calls the data leaves open, each recorded in
-  [docs/engine-notes.md](docs/engine-notes.md).
+  [docs/engine-notes.md](https://github.com/mark-brannan/colregs/blob/main/docs/engine-notes.md).
 - **Traceable.** Every entry in an output cites the paragraph it came from.
 
 ## Verification
@@ -177,8 +178,8 @@ Steering rules are a separate problem — Part B, three-vessel cycles, timing
 and kinematics — and they're tracked with the rest of the programme in
 [colregs-engine#1](https://github.com/mark-brannan/colregs-engine/issues/1).
 
-New to the tooling? There's a [glossary](docs/formal-methods-glossary.md) and
-a [reading list](docs/formal-methods-reading-list.md).
+New to the tooling? There's a [glossary](https://github.com/mark-brannan/colregs/blob/main/docs/formal-methods-glossary.md) and
+a [reading list](https://github.com/mark-brannan/colregs/blob/main/docs/formal-methods-reading-list.md).
 
 ## Licence
 

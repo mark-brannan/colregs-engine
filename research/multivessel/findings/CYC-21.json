@@ -1,0 +1,156 @@
+{
+  "id": "CYC-21",
+  "cycle": "rule:13a > rule:15a:keep_out_of_the_way > rule:18a_ii",
+  "scenes": 109,
+  "cites": [
+    "13(a)",
+    "15(a)",
+    "18(a)(ii)"
+  ],
+  "status": "candidate",
+  "arcs": [
+    {
+      "from": "A",
+      "to": "B",
+      "entries": [
+        "rule:13a"
+      ],
+      "cites": [
+        "13(a)"
+      ],
+      "bearing_interval": "0-11.25"
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "entries": [
+        "rule:15a:keep_out_of_the_way"
+      ],
+      "cites": [
+        "15(a)"
+      ],
+      "bearing_interval": "11.25-112.5"
+    },
+    {
+      "from": "C",
+      "to": "A",
+      "entries": [
+        "rule:18a_ii"
+      ],
+      "cites": [
+        "18(a)(ii)"
+      ],
+      "bearing_interval": "0-11.25"
+    }
+  ],
+  "kinds": {
+    "A": "ram",
+    "B": "cbd",
+    "C": "power"
+  },
+  "vessels": {
+    "A": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:ram",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 49.969810138756735,
+          "longitude": -1.4219011121002083
+        },
+        "kin:heading_deg": 18.75
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "B": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:cbd",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50,
+          "longitude": -1.4
+        },
+        "kin:heading_deg": 0
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "C": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50.01608789369575,
+          "longitude": -1.393293681989614
+        },
+        "kin:heading_deg": 198.75
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    }
+  },
+  "pairs": {
+    "A-B": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 3704.2076736173576,
+        "geo:in_sight": true
+      }
+    },
+    "B-C": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 1851.9792411217352,
+        "geo:in_sight": true
+      }
+    },
+    "C-A": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 5537.321492855874,
+        "geo:in_sight": true
+      }
+    }
+  },
+  "bearings": {
+    "B off A": 6.2,
+    "C off A": 2.9,
+    "A off B": 205,
+    "C off B": 15,
+    "A off C": 2.9,
+    "B off C": 356.3
+  },
+  "prose": "A, ram, heading 18.8°; B, cbd, heading 0°; C, power, heading 198.8°. Bearings off A's bow B 6.2°, C 2.9°; off B's bow A 205°, C 15°; off C's bow A 2.9°, B 356.3°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 15(a); C keeps out of the way of A by 18(a)(ii)."
+}

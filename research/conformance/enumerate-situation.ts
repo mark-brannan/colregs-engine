@@ -238,7 +238,29 @@ function enumPartition(declared: readonly string[], referenced: ReadonlySet<stri
   return unnamed === undefined ? named : [...named, unnamed];
 }
 
-export function extractSituationAxes(data: ApplicabilityData): SituationExtract {
+/** A `precedence` entry is pooled across both frames (colregs ADR 0016), so
+ * the swapped frame reads its `self:` keys on the other vessel and its
+ * `other:` keys on this one. */
+function isPooled(e: Entry): boolean {
+  return e.category === 'category:precedence';
+}
+
+/** Every `when` an entry is read through: its own frame, and for a pooled
+ * entry the swapped frame too. */
+function framedWhensOf(e: Entry, bothFrames: boolean): Predicate[] {
+  const own = collectWhens(e);
+  return bothFrames && isPooled(e) ? [...own, ...own.map(swapKeys)] : own;
+}
+
+/**
+ * `bothFrames` adds the keys a pooled entry reads in the swapped frame —
+ * `other:fact:length_m` from a `self:fact:length_m` constraint — so a walk
+ * reaches the swapped reading of an entry and not only its own-frame one.
+ */
+export function extractSituationAxes(
+  data: ApplicabilityData,
+  opts: { bothFrames?: boolean } = {},
+): SituationExtract {
   const keys = new Set<string>();
   const constants = new Map<string, Set<number>>();
   // Both keyed by the unprefixed key, so self and other share one partition:
@@ -247,7 +269,7 @@ export function extractSituationAxes(data: ApplicabilityData): SituationExtract 
 
   for (const e of data.entries) {
     if (!readsSituation(e)) continue;
-    for (const when of collectWhens(e)) {
+    for (const when of framedWhensOf(e, opts.bothFrames ?? false)) {
       walkWhen(when, (key, constraint) => {
         const { subject } = splitKey(key);
         if (!(SUBJECTS as readonly string[]).includes(subject)) {
@@ -579,25 +601,50 @@ export function* enumerateSituations(
   data: ApplicabilityData,
   axes: readonly SituationAxis[],
 ): Generator<Situation> {
+  for (const { situation } of enumerateSituationsIndexed(data, axes)) yield situation;
+}
+
+/** The prefixes a sharded walk deals out: the subtrees at the first depth
+ * with at least this many, whatever the shard count, so that shards of any
+ * moduli compose as residues of one count, as Part A's do. */
+const SHARD_PREFIXES = 4096;
+
+/**
+ * The same stream, each situation with its mixed-radix index over the
+ * unpinned axes — the same index whichever shard walks it, and below
+ * `situationUpperBound(axes)`. A shard `i/N` walks the subtrees whose prefix
+ * number, counted in walk order at a fixed depth, is `i` mod N: every point
+ * falls in exactly one shard, and a shard never builds a point of another's.
+ */
+export function* enumerateSituationsIndexed(
+  data: ApplicabilityData,
+  axes: readonly SituationAxis[],
+  shard: { index: number; of: number } = { index: 0, of: 1 },
+): Generator<{ situation: Situation; ordinal: number }> {
   const isLive = liveness(data, axes);
   const assignment: Assignment = new Map();
+  const radix = axes.map((a) => a.values.length);
+  let depth = 0;
+  for (let width = 1; depth < axes.length && width < SHARD_PREFIXES; depth++) width *= radix[depth];
+  let prefixes = 0;
 
-  function* walk(i: number): Generator<Situation> {
+  function* walk(i: number, index: number): Generator<{ situation: Situation; ordinal: number }> {
+    if (shard.of > 1 && i === depth && prefixes++ % shard.of !== shard.index) return;
     if (i === axes.length) {
       const situation = buildSituation(axes, assignment);
-      if (situation) yield situation;
+      if (situation) yield { situation, ordinal: index };
       return;
     }
     const axis = axes[i];
     const values = axis.prunable && !isLive(axis, assignment) ? [axis.pinned] : axis.values;
     for (const value of values) {
       assignment.set(axis.key, value);
-      yield* walk(i + 1);
+      yield* walk(i + 1, index * radix[i] + axis.values.indexOf(value));
     }
     assignment.delete(axis.key);
   }
 
-  yield* walk(0);
+  yield* walk(0, 0);
 }
 
 export function formatSituationAxisTable(axes: readonly SituationAxis[]): string {
@@ -635,4 +682,97 @@ export function countSituations(data: ApplicabilityData, axes: readonly Situatio
 
   walk(0);
   return total;
+}
+
+/**
+ * An estimate of `countSituations` where counting is too slow to finish:
+ * Knuth's estimator, the mean over `probes` random root-to-leaf paths of the
+ * product of the branching met on each, zero where the leaf is unrealised.
+ * Unbiased; the same walk, pins and realisability test as the count, and a
+ * fixed seed, so a rerun prints the same number.
+ */
+export function estimateSituations(
+  data: ApplicabilityData,
+  axes: readonly SituationAxis[],
+  probes: number,
+  seed = 1,
+): number {
+  const isLive = liveness(data, axes);
+  let state = seed >>> 0;
+  const random = (): number => {
+    // mulberry32
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  let sum = 0;
+  for (let p = 0; p < probes; p++) {
+    const assignment: Assignment = new Map();
+    let weight = 1;
+    for (const axis of axes) {
+      const values = axis.prunable && !isLive(axis, assignment) ? [axis.pinned] : axis.values;
+      weight *= values.length;
+      assignment.set(axis.key, values[Math.floor(random() * values.length)]);
+    }
+    if (witnessedFacts(axes, assignment) !== undefined) sum += weight;
+  }
+  return sum / probes;
+}
+
+// ---------------------------------------------------------------------
+// The projection: one walk per rel:overrides cluster
+// ---------------------------------------------------------------------
+/** The entries an override can pass between, and the partition they read. */
+export interface SituationCluster {
+  /** Entry ids, in data order; the first names the cluster. */
+  ids: string[];
+  /** The data cut down to the cluster's entries: what its walk pins by. */
+  data: ApplicabilityData;
+  /** The cluster's own axes, partitioned at its own constants. */
+  axes: SituationAxis[];
+}
+
+/**
+ * The connected components of `rel:overrides`, read in either direction,
+ * over the entries this partition is for. An override resolves only between
+ * entries that fire together, so the entries of one component are the ones
+ * whose joint firing decides an outcome; two components share no override.
+ *
+ * Each component walks the axes its entries read, in every frame they are
+ * read in, partitioned at the constants and enum values its entries name,
+ * and nothing else: an axis it does not read is absent, so an entry of
+ * another component that reads it does not fire. Within a component the walk
+ * is the whole partition of what its entries read; across components it says
+ * nothing. A `fact:rule18_class` a component reads is realised by a witness
+ * over the decode table, as in the whole walk.
+ */
+export function overrideClusters(data: ApplicabilityData): SituationCluster[] {
+  const members = data.entries.filter(readsSituation);
+  const index = new Map(members.map((e, i) => [e.id, i]));
+  const parent = members.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (const e of members) {
+    for (const ref of e['rel:overrides'] ?? []) {
+      const j = index.get(ref);
+      if (j === undefined) continue;
+      const [a, b] = [find(index.get(e.id)!), find(j)];
+      if (a !== b) parent[Math.max(a, b)] = Math.min(a, b);
+    }
+  }
+  const groups = new Map<number, Entry[]>();
+  members.forEach((e, i) => {
+    const root = find(i);
+    groups.set(root, [...(groups.get(root) ?? []), e]);
+  });
+
+  return [...groups.values()].map((group) => {
+    const own: ApplicabilityData = { ...data, entries: group };
+    return {
+      ids: group.map((e) => e.id),
+      data: own,
+      axes: extractSituationAxes(own, { bothFrames: true }).axes,
+    };
+  });
 }
