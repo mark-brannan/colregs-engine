@@ -10,6 +10,9 @@
 /**
  * This interface was referenced by `When`'s JSON-Schema definition
  * via the `patternProperty` "^fact:[a-z0-9_]+$".
+ *
+ * This interface was referenced by `When1`'s JSON-Schema definition
+ * via the `patternProperty` "^fact:[a-z0-9_]+$".
  */
 export type PredicateValue =
   | {
@@ -110,13 +113,19 @@ export interface GeometryData {
   };
   sectors?: {
     cite?: string;
-    horizontal?: {
-      [k: string]: string;
-    };
+    /**
+     * @minItems 1
+     */
+    horizontal?: SectorEntry[];
+    /**
+     * @minItems 1
+     */
+    vertical?: SectorEntry[];
   };
 }
 export interface PositioningEntry {
   cite: string;
+  jurisdiction?: string;
   light?: string;
   which?: string;
   when?: When;
@@ -160,4 +169,47 @@ export interface When {
 export interface Range {
   min?: number;
   max?: number;
+}
+export interface SectorEntry {
+  cite: string;
+  /**
+   * @minItems 1
+   */
+  lights?: string[];
+  when?: When;
+  except_when?: When1;
+  edge?: 'forward' | 'aft' | 'all';
+  at_deg_abaft_beam?: number;
+  full_intensity_to_limit?: boolean;
+  full_intensity_within_deg?: number;
+  fraction_at_limit?: number;
+  cutoff_outside_deg?: Range;
+  max_obscured_sector_deg?: number;
+  except?: string;
+  /**
+   * The screening the paragraph requires of the lights it names.
+   */
+  screen?: string;
+  /**
+   * @minItems 1
+   */
+  except_entries?: string[];
+  substitute_pair?: boolean;
+  appear_as_one_at_nm?: number;
+  electric?: boolean;
+  /**
+   * @minItems 1
+   */
+  bands?: {
+    within_deg: number;
+    min_fraction: number;
+    cite?: string;
+  }[];
+  text: string;
+}
+/**
+ * The entry is excluded when the whole predicate matches, every key at once: the negation of a `when`, never any-of.
+ */
+export interface When1 {
+  [k: string]: PredicateValue;
 }

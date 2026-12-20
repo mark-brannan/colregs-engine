@@ -41,6 +41,8 @@ export interface Verdict {
 }
 export interface PhaseChange {
   subject: Subject;
-  phase: string;
+  phase: {
+    [k: string]: unknown;
+  } & string;
   at_s: number;
 }

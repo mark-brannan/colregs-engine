@@ -24,18 +24,19 @@ export function expandCite(cite: string): string[] {
   return [before, endCite];
 }
 
-/** Paragraph paths a jurisdiction's resolved skeleton spells (ADR 0020): the
- * `intl` base, minus any path the jurisdiction's own delta suppresses, plus
- * the delta's own paragraph paths. */
+/** Paragraph paths a jurisdiction's resolved skeleton spells (ADR 0020): a
+ * root's own paths; for a delta, the resolved skeleton it inherits, minus the
+ * paths it suppresses, plus its own. */
 function resolvedPaths(rules: RulesData, jurisdiction: string): Set<string> {
-  const delta = rules.deltas?.[jurisdiction];
-  const paths = new Set(Object.keys(rules.paragraphs));
-  for (const suppression of delta?.suppressions ?? []) {
+  const skeleton = rules.skeletons[jurisdiction];
+  if (!skeleton) throw new Error(`rules.json has no skeleton for jurisdiction ${jurisdiction}`);
+  const own = Object.keys(skeleton.paragraphs);
+  if ('root' in skeleton) return new Set(own);
+  const paths = resolvedPaths(rules, skeleton.inherits);
+  for (const suppression of skeleton.suppressions) {
     paths.delete(suppression.path);
   }
-  for (const path of Object.keys(delta?.paragraphs ?? {})) {
-    paths.add(path);
-  }
+  for (const path of own) paths.add(path);
   return paths;
 }
 
