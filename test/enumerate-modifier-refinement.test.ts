@@ -81,6 +81,7 @@ describe('the real fact space: no incoherent or duplicate records', () => {
   it('carries each modifier exactly where its refinement holds', () => {
     expect(modifiers.map((m) => m.key)).toContain('fact:making_way');
     for (const { key, refines } of modifiers) {
+      expect(records.some((r) => key in r), `${key} is never emitted`).toBe(true);
       const incoherent = records.filter((r) => key in r !== (r[refines!.key] === refines!.value));
       expect(incoherent, key).toEqual([]);
     }
