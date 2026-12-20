@@ -5,7 +5,7 @@
 // fixture suite replays fixtures/applicability-fixtures.json verbatim.
 //
 // Where the data leaves composition semantics to the consumer, the choices
-// made here are documented in docs/engine-notes.md (items 2-5 point at
+// made here are documented in colregs docs/engine-notes.md (items 2-5 point at
 // colregs ADR 0019, which owns them) and tested in
 // displays.test.ts. The engine never selects a display: every lawful
 // alternative is returned (REQ-MODEL-8 / REQ-CONS-3), ordered most specific
@@ -549,7 +549,7 @@ export function resolveOverrides(
  * entry not named by one of the jurisdiction's own `suppressions`, plus the
  * jurisdiction's own entries. `intl` itself needs no suppression lookup —
  * it is the base the patch applies over, never patched itself. */
-function jurisdictionEntries(data: ApplicabilityData, jurisdiction: string): Entry[] {
+export function jurisdictionEntries(data: ApplicabilityData, jurisdiction: string): Entry[] {
   if (jurisdiction === 'intl') {
     return data.entries.filter((e) => e.jurisdiction === 'intl');
   }

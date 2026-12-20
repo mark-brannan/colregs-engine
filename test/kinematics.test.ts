@@ -196,7 +196,7 @@ describe('fixtures', () => {
       )!;
       expect(p.give_way.heading_deg, p.id).toBeCloseTo(course.heading_deg, 1);
       expect(p.cites, p.id).toEqual(['17(a)(ii)', '17(b)']);
-      for (const cite of p.cites) expect(Object.keys(rulesJson.paragraphs), p.id).toContain(cite);
+      for (const cite of p.cites) expect(Object.keys(rulesJson.skeletons.intl.paragraphs), p.id).toContain(cite);
     }
   });
 

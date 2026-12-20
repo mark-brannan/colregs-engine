@@ -1,6 +1,6 @@
 {
   "name": "colregs-engine",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "type": "module",
   "description": "Evaluation engine for structured COLREGS 72 data and national amalgamations",
   "license": "Apache-2.0",
@@ -38,6 +38,7 @@
     "generate": "tsx scripts/generate-schema-types.ts && tsx scripts/generate-fact-record.ts && tsx scripts/generate-operations-interface.ts",
     "generate:check": "npm run generate && git add --intent-to-add -- src/generated && git diff --exit-code -- src/generated",
     "kinematics": "tsx research/kinematics/run.ts",
+    "multivessel": "tsx research/multivessel/run.ts",
     "z3": "tsx research/z3/run.ts",
     "tla": "tsx research/tla/run.ts",
     "format": "prettier --write .",

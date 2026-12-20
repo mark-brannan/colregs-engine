@@ -5,8 +5,8 @@ The long-run plan for formal verification across
 (the evaluator), tracked by the epic
 [#1](https://github.com/mark-brannan/colregs-engine/issues/1). This file
 defines the phases and the item ids the code and the colregs docs cite.
-Terms: [glossary](formal-methods-glossary.md). Literature:
-[reading list](formal-methods-reading-list.md).
+Terms: [glossary](https://github.com/mark-brannan/colregs/blob/main/docs/formal-methods-glossary.md). Literature:
+[reading list](https://github.com/mark-brannan/colregs/blob/main/docs/formal-methods-reading-list.md).
 
 ## Thesis
 

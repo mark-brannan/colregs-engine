@@ -4,6 +4,10 @@
 // only by run.ts, and is never hand-edited. A key keeps its id for good: a
 // finding that stops appearing keeps its entry, so its number is not reused.
 
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import type { FactRecord, Situation } from '../../src/types.js';
 import type { FindingGroup } from './walk.js';
 import { findingKey } from './walk.js';
 
@@ -73,6 +77,52 @@ export function allocateIds(
     .map((g) => ({ ...g, id: ids[findingKey(g)]! }))
     .sort((a, b) => idNumber(a.id) - idNumber(b.id));
   return { findings, map: { next, ids } };
+}
+
+/**
+ * The committed findings whose check `keep` selects, read back from their
+ * `FIND-nn.json` fixtures and the id map: what a run of one phase carries
+ * over from the other, which it did not walk. A fixture whose id the map does
+ * not hold is refused, since its groupKey cannot be known.
+ */
+export function committedFindings(
+  dir: string,
+  keep: (check: string) => boolean,
+): (FindingGroup & { sampleSituation?: Situation })[] {
+  const idsPath = join(dir, 'ids.json');
+  if (!existsSync(idsPath)) return [];
+  const keyOf = new Map(
+    Object.entries(parseIdMap(readFileSync(idsPath, 'utf8')).ids).map(([key, id]) => [id, key]),
+  );
+  const out: (FindingGroup & { sampleSituation?: Situation })[] = [];
+  for (const name of readdirSync(dir).sort()) {
+    if (!/^FIND-\d+\.json$/.test(name)) continue;
+    const f = JSON.parse(readFileSync(join(dir, name), 'utf8')) as {
+      id: string;
+      check: string;
+      description: string;
+      cites: string[];
+      records: number;
+      facts?: FactRecord;
+      situation?: Situation;
+    };
+    if (!keep(f.check)) continue;
+    const key = keyOf.get(f.id);
+    if (key === undefined || !key.startsWith(`${f.check}::`)) {
+      throw new Error(`findings/${name}: ids.json holds no ${f.check} key for ${f.id}`);
+    }
+    out.push({
+      check: f.check,
+      groupKey: key.slice(f.check.length + 2),
+      count: f.records,
+      description: f.description,
+      cites: f.cites,
+      sampleFacts: f.facts ?? ({} as FactRecord),
+      ...(f.situation ? { sampleSituation: f.situation } : {}),
+      witnessOrdinal: -1,
+    });
+  }
+  return out;
 }
 
 /** The map as committed: keys in id order, so a diff reads as allocations. */

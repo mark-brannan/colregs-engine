@@ -16,6 +16,8 @@ export type KnownOmissions = {
   why: string;
 }[];
 export type RestedOn = 'asserted' | 'indicated' | 'nothing';
+export type Decides = string[];
+export type Means = 'visual' | 'sound' | 'radar' | 'ais' | 'vhf';
 
 /**
  * The result of evaluate(circumstances), the unified form beside the three operations, as it serialises: the appraisal (Part B, what binds self regardless and then per other), self's signals (Parts C and D, every lawful display) and, per other, what her observed signals indicate. Straw man: the shape may change. Structure only.
@@ -178,6 +180,11 @@ export interface SignalElement {
 export interface AppraisalOfOther {
   restedOn: RestedOn;
   evaluation?: CircumstancesEvaluation1;
+  candidates?: {
+    fact: FactRecord;
+    evaluation: CircumstancesEvaluation;
+  }[];
+  decides?: Decides;
   because?: string;
 }
 /**
@@ -201,6 +208,16 @@ export interface CircumstancesEvaluation1 {
   categories: Categories;
   provenance: Provenance;
   signals?: EncounterSignal[];
+}
+/**
+ * What a consumer asserts about one vessel at one moment: the input evaluateSignals reads (ADR 0011 §2, ADR 0014). Structure only -- which fact keys exist and which values each takes is data/facts.json's, checked in the tests; see docs/adr/0006-json-schema-and-identifier-diff.md.
+ */
+export interface FactRecord {
+  /**
+   * This interface was referenced by `FactRecord`'s JSON-Schema definition
+   * via the `patternProperty` "^fact:[a-z0-9_]+$".
+   */
+  [k: string]: string | number | boolean;
 }
 /**
  * The result of evaluateSignals: every complete lawful display for one vessel, alternatives unresolved (REQ-MODEL-8), with the data it was read against (ADR 0011 §1, ADR 0014). Structure only; the $defs shared with the other envelopes live in schema/evaluation.schema.json.
@@ -336,19 +353,12 @@ export interface Items {
   signals?: DisplaySignal[];
 }
 export interface Indication {
+  inSight?: boolean;
   couldBe: {
     fact: FactRecord;
     by: RuleIds;
+    means?: Means[];
   }[];
+  decides?: Decides;
   consistent?: boolean;
-}
-/**
- * What a consumer asserts about one vessel at one moment: the input evaluateSignals reads (ADR 0011 §2, ADR 0014). Structure only -- which fact keys exist and which values each takes is data/facts.json's, checked in the tests; see docs/adr/0006-json-schema-and-identifier-diff.md.
- */
-export interface FactRecord {
-  /**
-   * This interface was referenced by `FactRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^fact:[a-z0-9_]+$".
-   */
-  [k: string]: string | number | boolean;
 }

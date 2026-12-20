@@ -1,0 +1,156 @@
+{
+  "id": "CYC-15",
+  "cycle": "rule:13a > rule:13a > rule:18b_iii",
+  "scenes": 486,
+  "cites": [
+    "13(a)",
+    "18(b)(iii)"
+  ],
+  "status": "candidate",
+  "arcs": [
+    {
+      "from": "A",
+      "to": "B",
+      "entries": [
+        "rule:13a"
+      ],
+      "cites": [
+        "13(a)"
+      ],
+      "bearing_interval": "0-11.25"
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "entries": [
+        "rule:13a"
+      ],
+      "cites": [
+        "13(a)"
+      ],
+      "bearing_interval": "11.25-112.5"
+    },
+    {
+      "from": "C",
+      "to": "A",
+      "entries": [
+        "rule:18b_iii"
+      ],
+      "cites": [
+        "18(b)(iii)"
+      ],
+      "bearing_interval": "0-11.25"
+    }
+  ],
+  "kinds": {
+    "A": "fishing",
+    "B": "sail, wind to starboard",
+    "C": "sail, wind to port"
+  },
+  "vessels": {
+    "A": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:power",
+        "fact:activity": "activity:fishing",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50.01659203426079,
+          "longitude": -1.3977416881085174
+        },
+        "kin:heading_deg": 178.75
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "B": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:sail",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 49.99170398286961,
+          "longitude": -1.3988708440542585
+        },
+        "kin:heading_deg": 246.25,
+        "kin:wind_side": "wind_side:starboard"
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    },
+    "C": {
+      "fact": {
+        "fact:position": "position:underway",
+        "fact:making_way": true,
+        "fact:length_m": 40,
+        "fact:propulsion": "propulsion:sail",
+        "fact:visibility": "visibility:good"
+      },
+      "kin": {
+        "kin:position": {
+          "latitude": 50,
+          "longitude": -1.4
+        },
+        "kin:heading_deg": 0,
+        "kin:wind_side": "wind_side:port"
+      },
+      "hist": {
+        "hist:was_overtaking": false,
+        "hist:latched_at_s": null
+      }
+    }
+  },
+  "pairs": {
+    "A-B": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 2768.6052313051896,
+        "geo:in_sight": true
+      }
+    },
+    "B-C": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 926.0006068597245,
+        "geo:in_sight": true
+      }
+    },
+    "C-A": {
+      "geo": {
+        "geo:bearing_change_deg_min": 0,
+        "geo:cpa_m": 0,
+        "geo:tcpa_s": 600,
+        "geo:risk_of_collision": true,
+        "geo:range_m": 1851.997572261109,
+        "geo:in_sight": true
+      }
+    }
+  },
+  "bearings": {
+    "B off A": 2.9,
+    "C off A": 6.3,
+    "A off B": 115.4,
+    "C off B": 108.8,
+    "A off C": 5,
+    "B off C": 175
+  },
+  "prose": "A, fishing, heading 178.8°; B, sail, wind to starboard, heading 246.3°; C, sail, wind to port, heading 0°. Bearings off A's bow B 2.9°, C 6.3°; off B's bow A 115.4°, C 108.8°; off C's bow A 5°, B 175°. A keeps out of the way of B by 13(a); B keeps out of the way of C by 13(a); C keeps out of the way of A by 18(b)(iii)."
+}
