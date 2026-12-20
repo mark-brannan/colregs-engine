@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.14](https://github.com/mark-brannan/colregs-engine/compare/v0.1.13...v0.1.14) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* **unified:** `Observed` is now one note, and `observed` a list of them on the vessel that made them; the record of lights, shapes and sounds on the other vessel is gone. `Indication` gains `inSight`, `means` per candidate and `decides`; `AppraisalOfOther` gains `candidates` and `decides`.
+
+### Added
+
+* **python:** stubbed colregs_engine package under python/ ([#199](https://github.com/mark-brannan/colregs-engine/issues/199)) ([7fa5d83](https://github.com/mark-brannan/colregs-engine/commit/7fa5d83e7d1491d64a351256d157f385ad3d416c))
+* **research:** first TLA+ spec, two vessels under Rules 13-19 ([#190](https://github.com/mark-brannan/colregs-engine/issues/190)) ([b6f6797](https://github.com/mark-brannan/colregs-engine/commit/b6f6797115799131f731f6706b5580ccee2f3545))
+* **unified:** observing before the appraisal, both ways in doubt ([#189](https://github.com/mark-brannan/colregs-engine/issues/189)) ([195cec4](https://github.com/mark-brannan/colregs-engine/commit/195cec49503ac056065f8060e34b2bc1f828b306))
+
 ## [0.1.13](https://github.com/mark-brannan/colregs-engine/compare/v0.1.12...v0.1.13) (2026-12-15)
 
 
