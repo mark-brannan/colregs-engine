@@ -96,3 +96,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t010836z
 - Paragraph type covers convention and CEVNI article rows Undo: Paragraphs[string], convention rows only ([#204](https://github.com/mark-brannan/colregs-engine/pull/204))
+
+### 20261220t010839z
+- Python colregs floor raise dropped from the pin bump PR Undo: restore the one line in python/pyproject.toml ([#204](https://github.com/mark-brannan/colregs-engine/pull/204))
