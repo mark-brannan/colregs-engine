@@ -7,22 +7,31 @@
  * build if this file and the pinned schema disagree.
  */
 
-export type Known = 'in-sight' | 'radar-alone' | 'heard';
+export type Other = (
+  | {
+      fact: unknown;
+    }
+  | {
+      observed: unknown;
+    }
+) & {
+  detected?: Detected | DetectedById;
+  bearing_deg?: number;
+  range_nm?: number;
+  observed?: Observed;
+};
 
 /**
- * The input evaluate reads, the unified form beside the three operations: self, the other vessels as self knows each of them, and the conditions of the water, at one instant. Straw man: the shape may change. Structure only -- every fact, kin:, geo:, hist:, act: and env: key is declared in data/facts.json, checked in the tests.
+ * The input evaluate reads, the unified form beside the three operations: self, the other vessels, and the conditions of the water, at one instant. Self and every other are one vessel shape; which one is self is only where she sits. Straw man: the shape may change. Structure only -- every fact, kin:, geo:, hist:, act: and env: key is declared in data/facts.json, checked in the tests.
  */
 export interface CircumstancesSchema {
-  self?: Vessel;
+  self?: Self;
   others?: Other[];
   conditions?: EnvRecord;
 }
-export interface Vessel {
+export interface Self {
   fact: FactRecord;
-  kin?: KinRecord;
-  geo?: GeoRecord;
-  hist?: HistRecord;
-  act?: ActRecord;
+  detected?: DetectedById;
 }
 /**
  * What a consumer asserts about one vessel at one moment: the input evaluateSignals reads (ADR 0011 §2, ADR 0014). Structure only -- which fact keys exist and which values each takes is data/facts.json's, checked in the tests; see docs/adr/0006-json-schema-and-identifier-diff.md.
@@ -34,124 +43,16 @@ export interface FactRecord {
    */
   [k: string]: string | number | boolean;
 }
-export interface KinRecord {
-  /**
-   * This interface was referenced by `KinRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^kin:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `GeoRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^geo:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `HistRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^hist:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `ActRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^act:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `EnvRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^env:[a-z0-9_]+$".
-   */
-  [k: string]:
-    | string
-    | number
-    | boolean
-    | null
-    | {
-        latitude: number;
-        longitude: number;
-      };
+export interface DetectedById {
+  [k: string]: Detected;
 }
-export interface GeoRecord {
-  /**
-   * This interface was referenced by `KinRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^kin:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `GeoRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^geo:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `HistRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^hist:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `ActRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^act:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `EnvRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^env:[a-z0-9_]+$".
-   */
-  [k: string]:
-    | string
-    | number
-    | boolean
-    | null
-    | {
-        latitude: number;
-        longitude: number;
-      };
-}
-export interface HistRecord {
-  /**
-   * This interface was referenced by `KinRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^kin:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `GeoRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^geo:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `HistRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^hist:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `ActRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^act:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `EnvRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^env:[a-z0-9_]+$".
-   */
-  [k: string]:
-    | string
-    | number
-    | boolean
-    | null
-    | {
-        latitude: number;
-        longitude: number;
-      };
-}
-export interface ActRecord {
-  /**
-   * This interface was referenced by `KinRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^kin:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `GeoRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^geo:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `HistRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^hist:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `ActRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^act:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `EnvRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^env:[a-z0-9_]+$".
-   */
-  [k: string]:
-    | string
-    | number
-    | boolean
-    | null
-    | {
-        latitude: number;
-        longitude: number;
-      };
-}
-export interface Other {
-  known: Known;
-  bearing_deg?: number;
-  range_nm?: number;
-  fact?: FactRecord;
-  observed?: Observed;
-  kin?: KinRecord;
-  geo?: GeoRecord;
-  act?: ActRecord;
-  hist?: HistRecord;
+export interface Detected {
+  visual?: boolean;
+  sound?: boolean;
+  radar?: boolean;
+  ais?: boolean;
+  vhf?: boolean;
+  assumed?: boolean;
 }
 export interface Observed {
   lights?: string[];
@@ -160,18 +61,6 @@ export interface Observed {
 }
 export interface EnvRecord {
   /**
-   * This interface was referenced by `KinRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^kin:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `GeoRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^geo:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `HistRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^hist:[a-z0-9_]+$".
-   *
-   * This interface was referenced by `ActRecord`'s JSON-Schema definition
-   * via the `patternProperty` "^act:[a-z0-9_]+$".
-   *
    * This interface was referenced by `EnvRecord`'s JSON-Schema definition
    * via the `patternProperty` "^env:[a-z0-9_]+$".
    */
