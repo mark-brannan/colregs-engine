@@ -40,6 +40,7 @@
     "kinematics": "tsx research/kinematics/run.ts",
     "multivessel": "tsx research/multivessel/run.ts",
     "z3": "tsx research/z3/run.ts",
+    "tla": "tsx research/tla/run.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
