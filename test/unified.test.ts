@@ -11,7 +11,7 @@ import {
   evaluateCircumstances,
   evaluateSignals,
 } from '../src/index';
-import type { Circumstances, CircumstancesVessel, Situation } from '../src/index';
+import type { Circumstances, CircumstancesVessel, Observed, Situation } from '../src/index';
 import type { ApplicabilityData } from '../src/types';
 import { circumstancesOf } from './circumstances-of';
 
@@ -194,6 +194,27 @@ describe('indicated', () => {
     for (const x of lit) expect(x.evaluation.scope).toContain('rule:11');
     const unlit = other.candidates?.find((x) => Object.keys(x.fact).length === 0);
     if (unlit) expect(unlit.evaluation.scope).not.toContain('rule:11');
+  });
+
+  it('candidates of an inferred sound note leave in sight unsaid, as the pair does', () => {
+    const self = { id: 'self', fact: { ...sloop, 'fact:visibility': 'visibility:restricted' } };
+    const blast: Observed = {
+      means: 'sound',
+      of: 'A',
+      inferred: true,
+      signal: [{ element: 'sound:prolonged_blast' }],
+    };
+    const e = evaluate({
+      self: { ...self, observed: [blast] },
+      others: [{ id: 'A' }],
+    } as Circumstances);
+    expect(e.indicated[0].couldBe.length).toBeGreaterThan(1);
+    const other = e.appraisal!.others[0];
+    const read = other.candidates ?? [{ fact: {}, evaluation: other.evaluation! }];
+    for (const { fact, evaluation } of read) {
+      const asserted = evaluate({ self, others: [{ id: 'A', fact }] } as Circumstances);
+      expect(evaluation).toEqual(asserted.appraisal!.others[0].evaluation);
+    }
   });
 
   it('resolves an entry id among those in force: a suppressed intl entry is not read', () => {

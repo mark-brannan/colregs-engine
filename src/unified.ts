@@ -824,17 +824,19 @@ export class Evaluation {
     );
   }
 
+  /** `inSight` is a candidate read in sight; otherwise the pair's own view
+   * stands, unsaid where it is unsaid. */
   #envelope(
     other: CircumstancesVessel,
     i: number,
     fact: FactRecord,
-    inSight?: boolean,
+    inSight = false,
   ): CircumstancesEvaluation {
     const view = this.#views()[i];
     const situation = situationFor(
       this.#c.self!,
       { ...other, fact },
-      inSight === undefined ? view : { ...view, inSight, said: true },
+      inSight ? { ...view, inSight: true, said: true } : view,
       this.#c.conditions,
     );
     return evaluateCircumstances(situation, this.#opts);
