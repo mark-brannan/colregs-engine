@@ -2,6 +2,8 @@
 // concessions in data order. An unrelated concession listed between two that
 // replace the same lights, such as 23(d)(i) and 23(d)(ii), hides the more
 // specific one behind the looser one. This keeps that gap empty in the data.
+// Imported entries are ordered after applied ones wherever the data lists them,
+// so this covers only concessions that apply on their own facts.
 
 import applicabilityJson from 'colregs/data/applicability.json' with { type: 'json' };
 import { expect, it } from 'vitest';
