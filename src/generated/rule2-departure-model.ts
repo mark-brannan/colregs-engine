@@ -101,7 +101,9 @@ export interface Advisory {
     sog_kn?: number;
   };
   margin_m: number;
-  breaches: string[];
+  breaches: ({
+    [k: string]: unknown;
+  } & string)[];
   envelope: {
     holds_until_s: number;
   };

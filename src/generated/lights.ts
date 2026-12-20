@@ -59,6 +59,15 @@ export interface LightsData {
       combined_lantern_max_length_m?: number;
       same_characteristics_as?: string;
       flashes_per_minute_min?: number;
+      flashes_per_minute_max?: number;
+      /**
+       * Upper bound where the source states the arc as a range; arc_deg and arc then state the lower bound, which is what a renderer draws.
+       */
+      arc_deg_max?: number;
+      /**
+       * Set on a light a jurisdiction adds; absent means the file's base jurisdiction.
+       */
+      jurisdiction?: string;
       note?: string;
       rule21: boolean;
     };

@@ -27,7 +27,7 @@ export interface EditionsData {
          */
         [k: string]: {
           amended_through: string;
-          in_force: string;
+          in_force: null | string;
           superseded_by?: string;
           note?: string;
         };
