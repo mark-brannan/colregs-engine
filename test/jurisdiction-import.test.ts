@@ -6,7 +6,8 @@
 // the unfiltered byId map -- the suppression tombstone was bypassed by the
 // relation graph. byId is now built from jurisdictionEntries() too, so an
 // import of a suppressed (or foreign-jurisdiction) entry fails closed via
-// importRef's existing `if (!ref) throw`.
+// importRef's existing `if (!ref) throw`. A jurisdiction the data does not
+// name throws rather than reading as `intl`.
 
 import { describe, expect, it } from 'vitest';
 import { appliedSignalsEntries, evaluateSignals } from '../src/evaluate';
