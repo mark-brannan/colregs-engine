@@ -1,5 +1,5 @@
-"""Replays colregs' JSON fixtures through `evaluate`. Until it is written
-every case is an expected failure on NotImplementedError."""
+"""Replays colregs' JSON fixtures through `evaluate`. Until the appraisal is
+written its cases are expected failures on NotImplementedError."""
 
 import json
 
@@ -52,7 +52,7 @@ def _circumstances(situation):
     return c
 
 
-def _replay(cases, given):
+def _replay(cases, given, marks=()):
     return [
         pytest.param(
             given(case),
@@ -60,7 +60,7 @@ def _replay(cases, given):
             case.get("status", "binding") == "binding",
             case.get("roles"),
             id=case["name"],
-            marks=pytest.mark.xfail(raises=NotImplementedError, strict=True),
+            marks=marks,
         )
         for case in cases
     ]
@@ -92,7 +92,11 @@ def test_signals(given, expect, binding, roles):
 # A binding case carrying `roles` also binds the pooled roles (ADR 0016).
 @pytest.mark.parametrize(
     "given,expect,binding,roles",
-    _replay(SITUATIONS, lambda c: _circumstances(c["situation"])),
+    _replay(
+        SITUATIONS,
+        lambda c: _circumstances(c["situation"]),
+        marks=pytest.mark.xfail(raises=NotImplementedError, strict=True),
+    ),
 )
 def test_appraisal(given, expect, binding, roles):
     result = evaluate(given).appraisal["others"][0]["evaluation"]

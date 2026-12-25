@@ -13,7 +13,7 @@ Related packages:
 
 - [colregs](https://github.com/mark-brannan/colregs) - the data and JSON Schema
 - [colregs-engine](https://github.com/mark-brannan/colregs-engine) - the engine that evaluates rules
-- [python/](python/) - the engine's Python package, `colregs_engine` (stub)
+- [python/](python/) - the engine's Python package, `colregs_engine`
 - [colregs-mcp](https://github.com/mark-brannan/colregs-mcp) - an MCP server so AI can use the engine
 - [nav-wright](https://github.com/mark-brannan/nav-wright) - draws vessels and displays (stub)
 - [searoom](https://github.com/mark-brannan/searoom) - a study tool demo
