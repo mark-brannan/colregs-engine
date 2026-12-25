@@ -111,3 +111,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t014813z
 - Python signals result omits TypeScript's deprecated aliases optionalAdditions and sourceEntry Python evaluate takes one option, jurisdiction; data and dataVersion are not carried every malformed input to Python evaluate raises ValueError, a wrong type included cevni is an unknown jurisdiction to Python evaluate: no applicability entry names it the python CI job runs on Python 3.10 alone root README drops (stub) from the Python line Undo: revert mark-brannan/colregs-engine#208 ([#208](https://github.com/mark-brannan/colregs-engine/pull/208))
+
+### 20261225t031314z
+- Python appraisal reads notes of an unidentified vessel internally; indicated still raises Python takes encounter entries from those in force under the jurisdiction (ADR 0018); same answers as TypeScript today Python follows the TypeScript engine, not circumstances.schema.json, on which vessel carries observed notes The reduced third-vessel fixture is replayed with a real third vessel Undo: revert the PR ([#210](https://github.com/mark-brannan/colregs-engine/pull/210))
