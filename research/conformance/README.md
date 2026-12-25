@@ -124,8 +124,8 @@ The conformance verdict is predicate-level: applied entries and their
 modalities. Display composition (`rel:includes`, `rel:in_lieu_of`, `one_of`)
 has no reference reading; `npm run agree` checks it against each engine
 `agree.ts` lists, on one sample of both spaces, and fails on any difference
-in the whole answer (`--records=N` sizes it). A data misfire both read alike,
-colregs#14's unconditional `rel:includes` at anchor, is still in no finding.
+in the whole answer (`--records=N` sizes it). A data misfire both read alike
+is still in no finding.
 
 ## Part B: the situation space
 
