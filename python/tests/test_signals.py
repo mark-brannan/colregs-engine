@@ -1,8 +1,13 @@
 """What the applicability fixtures leave open: how applied entries compose into
 displays, and what `evaluate` refuses."""
 
+import importlib
+import json
+import sys
+
 import pytest
 
+import colregs
 from colregs_engine import evaluate
 
 SAIL = {
@@ -137,3 +142,16 @@ def test_unknown_jurisdiction_raises(jurisdiction):
 def test_malformed_circumstances_raise_and_name_the_mistake(circumstances, names):
     with pytest.raises(ValueError, match=names):
         evaluate(circumstances)
+
+
+def test_a_data_release_may_omit_what_its_schemas_leave_optional(tmp_path, monkeypatch):
+    for name, required in (("applicability.json", "entries"), ("facts.json", "axes")):
+        data = json.loads((colregs.DATA / name).read_text(encoding="utf-8"))
+        (tmp_path / name).write_text(json.dumps({required: data[required]}), encoding="utf-8")
+    monkeypatch.setattr(colregs, "DATA", tmp_path)
+    for module in [m for m in sys.modules if m.partition(".")[0] == "colregs_engine"]:
+        monkeypatch.delitem(sys.modules, module)
+    minimal = importlib.import_module("colregs_engine")
+    result = minimal.evaluate({"self": {"fact": ANCHORED}}).signals
+    assert "rule:30a" in result["applied"]
+    assert result["provenance"]["known_omissions"] == []

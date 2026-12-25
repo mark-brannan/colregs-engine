@@ -13,8 +13,15 @@ def _load(name):
     return json.loads((colregs.DATA / name).read_text(encoding="utf-8"))
 
 
-APPLICABILITY = _load("applicability.json")
-FACTS = _load("facts.json")
+# colregs' schemas require `entries` and `axes` alone; a release may omit the rest.
+APPLICABILITY = {
+    "suppressions": [],
+    "modality_shifts": [],
+    "represented_paragraphs": [],
+    "known_omissions": [],
+    **_load("applicability.json"),
+}
+FACTS = {"modifiers": {}, "numerics": {}, "booleans": {}, "enums": {}, **_load("facts.json")}
 
 JURISDICTIONS = tuple(
     dict.fromkeys(

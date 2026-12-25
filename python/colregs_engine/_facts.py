@@ -9,15 +9,18 @@ from numbers import Real
 
 from ._data import FACTS
 
-BOOLEAN = "a boolean"
-NUMBER = "a number"
+_IS_A = {
+    "boolean": lambda value: isinstance(value, bool),
+    "number": lambda value: isinstance(value, Real) and not isinstance(value, bool),
+    "string": lambda value: isinstance(value, str),
+}
 
-# Fact key -> BOOLEAN, NUMBER, or the tuple of values it accepts.
+# Fact key -> the type it takes, or the tuple of values it accepts.
 VOCABULARY = {
     **{key: tuple(axis["values"]) for key, axis in FACTS["axes"].items()},
-    **dict.fromkeys(FACTS["modifiers"], BOOLEAN),
-    **dict.fromkeys(FACTS["numerics"], NUMBER),
-    **dict.fromkeys(FACTS["booleans"], BOOLEAN),
+    **{key: modifier["type"] for key, modifier in FACTS["modifiers"].items()},
+    **dict.fromkeys(FACTS["numerics"], "number"),
+    **dict.fromkeys(FACTS["booleans"], "boolean"),
     **{key: tuple(enum["values"]) for key, enum in FACTS["enums"].items()},
 }
 
@@ -39,16 +42,11 @@ def validate_facts(facts, where):
                 f"unknown fact key {key!r} in {where}{_did_you_mean(key, VOCABULARY)} "
                 f"Fact keys: {', '.join(VOCABULARY)}."
             )
-        if accepts is BOOLEAN:
-            valid = isinstance(value, bool)
-        elif accepts is NUMBER:
-            valid = isinstance(value, Real) and not isinstance(value, bool)
-        else:
+        if isinstance(accepts, tuple):
             if value not in accepts:
                 raise ValueError(
                     f"fact key {key!r} does not accept {value!r}{_did_you_mean(value, accepts)} "
                     f"Accepted values: {', '.join(accepts)}."
                 )
-            continue
-        if not valid:
-            raise ValueError(f"fact key {key!r} expects {accepts}, got {value!r}.")
+        elif not _IS_A[accepts](value):
+            raise ValueError(f"fact key {key!r} expects a {accepts}, got {value!r}.")
