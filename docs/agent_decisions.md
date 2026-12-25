@@ -120,3 +120,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t035539z
 - The dispatch run compares ten times the per-push sample, not the whole fact space, which would take over a computer-year Undo: revert ([#212](https://github.com/mark-brannan/colregs-engine/pull/212))
+
+### 20261225t035543z
+- The Python engine reads the npm colregs package's data in the comparison, so a PyPI release ahead of the npm pin cannot fail it Undo: revert ([#212](https://github.com/mark-brannan/colregs-engine/pull/212))
