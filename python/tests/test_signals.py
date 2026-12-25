@@ -145,7 +145,11 @@ def test_malformed_circumstances_raise_and_name_the_mistake(circumstances, names
 
 
 def test_a_data_release_may_omit_what_its_schemas_leave_optional(tmp_path, monkeypatch):
-    for name, required in (("applicability.json", "entries"), ("facts.json", "axes")):
+    for name, required in (
+        ("applicability.json", "entries"),
+        ("facts.json", "axes"),
+        ("lights.json", "lights"),
+    ):
         data = json.loads((colregs.DATA / name).read_text(encoding="utf-8"))
         (tmp_path / name).write_text(json.dumps({required: data[required]}), encoding="utf-8")
     monkeypatch.setattr(colregs, "DATA", tmp_path)

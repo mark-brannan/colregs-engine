@@ -7,11 +7,12 @@ composition choices made here.
 """
 
 from dataclasses import dataclass
-from functools import cache, cached_property, cmp_to_key
+from functools import cached_property, cmp_to_key
 from itertools import combinations, product
 
-from ._data import APPLICABILITY, VERSION, category, entries_in_force
+from ._data import APPLICABILITY, VERSION, category, entries_in_force, provenance
 from ._predicates import bounds, holds, importable
+from ._relations import overridden, stated_modality
 
 # The modalities that let an entry's rel:overrides fire.
 _OBLIGATIONS = ("modality:shall", "modality:shall-if-practicable")
@@ -81,17 +82,7 @@ class _Reading:
     # Modality
 
     def _modality(self, entry):
-        modality = entry["modality"]
-        if modality == "modality:conditional":
-            modality = next(
-                (
-                    branch["modality"]
-                    for branch in entry.get("modality_by", ())
-                    if holds(branch["when"], self.facts)
-                ),
-                modality,
-            )
-        return self._shifted(modality, entry)
+        return self._shifted(stated_modality(entry, self.facts), entry)
 
     def _shifted(self, modality, entry):
         """The modality after the shifts in force (colregs ADR 0021). A shift
@@ -138,25 +129,7 @@ class _Reading:
         return exempted, self._overridden({x["id"] for x in exempted})
 
     def _overridden(self, exempted):
-        overrides = {
-            id: [t for t in e.get("rel:overrides", ()) if t in self.applied and t not in exempted]
-            for id, e in self.applied.items()
-            if self.modalities[id] in _OBLIGATIONS and id not in exempted
-        }
-
-        @cache
-        def displaced_by(id):
-            return next(
-                (by for by, targets in overrides.items() if id in targets and not displaced_by(by)),
-                None,
-            )
-
-        return [
-            {"id": target, "by": by}
-            for by, targets in overrides.items()
-            for target in targets
-            if displaced_by(target) == by
-        ]
+        return overridden(self.applied, self.modalities, _OBLIGATIONS, exempted)
 
     # Components
 
@@ -349,7 +322,7 @@ class _Reading:
             ],
             "modalities": self.modalities,
             "categories": {id: category(self.entries[id]) for id in self.modalities},
-            "provenance": _provenance(),
+            "provenance": provenance(("category:display",)),
         }
 
 
@@ -368,22 +341,3 @@ def _tightness(a, b):
                 a_tighter |= limits[0] > limits[1]
                 b_tighter |= limits[1] > limits[0]
     return a_tighter - b_tighter
-
-
-def _provenance():
-    """What was read, and so what the answer does not cover."""
-    return {
-        "evaluated_categories": ["category:display"],
-        "jurisdictions": list(
-            dict.fromkeys(
-                e["jurisdiction"]
-                for e in APPLICABILITY["entries"]
-                if category(e) == "category:display"
-            )
-        ),
-        "represented": [
-            {key: p[key] for key in ("id", "jurisdiction", "cite", "category")}
-            for p in APPLICABILITY["represented_paragraphs"]
-        ],
-        "known_omissions": [dict(o) for o in APPLICABILITY["known_omissions"]],
-    }
