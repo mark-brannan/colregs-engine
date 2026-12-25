@@ -42,6 +42,21 @@ jobs:
       # the emitted ESM, would pass typecheck and tests and break consumers.
       - run: npm run build
 
+  # The Python package (python/) against the fixtures in colregs' PyPI release.
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+      - run: pip install -e '.[test]'
+      - run: pytest -q
+
   # The conformance harness (research/conformance/) on a pull_request: the
   # first 100k records per jurisdiction, in-process, about half a minute;
   # `npm run conformance -- --help` gives the size of the whole space. The walk is in axis order, so this is one corner of
@@ -227,7 +242,16 @@ jobs:
   # pass or fail of its own rather than inheriting the skip.
   ci-gate:
     needs:
-      [test, conformance-sample, partition-proof, prose-budget, nonempty, pr-title, adr-elsewhere]
+      [
+        test,
+        python,
+        conformance-sample,
+        partition-proof,
+        prose-budget,
+        nonempty,
+        pr-title,
+        adr-elsewhere,
+      ]
     if: ${{ always() && github.event_name == 'pull_request' }}
     # It reads nothing and writes nothing; the results go in as an input.
     permissions: {}
