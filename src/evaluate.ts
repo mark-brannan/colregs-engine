@@ -548,8 +548,23 @@ export function resolveOverrides(
 /** Entries in force under `jurisdiction` (colregs ADR 0018): every `intl`
  * entry not named by one of the jurisdiction's own `suppressions`, plus the
  * jurisdiction's own entries. `intl` itself needs no suppression lookup —
- * it is the base the patch applies over, never patched itself. */
+ * it is the base the patch applies over, never patched itself. Throws on a
+ * jurisdiction `data` does not name: a misspelling must not read as `intl`. */
 export function jurisdictionEntries(data: ApplicabilityData, jurisdiction: string): Entry[] {
+  const named = new Set([
+    DEFAULT_JURISDICTION,
+    ...[
+      ...data.entries,
+      ...(data.suppressions ?? []),
+      ...(data.modality_shifts ?? []),
+      ...(data.represented_paragraphs ?? []),
+    ].map((r) => r.jurisdiction),
+  ]);
+  if (!named.has(jurisdiction)) {
+    throw new Error(
+      `unknown jurisdiction '${jurisdiction}'. The data names: ${[...named].join(', ')}.`,
+    );
+  }
   if (jurisdiction === 'intl') {
     return data.entries.filter((e) => e.jurisdiction === 'intl');
   }
