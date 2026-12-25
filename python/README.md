@@ -14,4 +14,4 @@ signals = evaluate({"self": {"fact": anchored}}).signals
 [d["entries"] for d in signals["displays"]]  # [['rule:30b'], ['rule:30a']]
 ```
 
-Tests replay colregs' JSON fixtures through `evaluate`: `pip install -e '.[test]' && pytest -q`.
+Tests replay colregs' JSON fixtures and Gherkin files through `evaluate`: `pip install -e '.[test]' && pytest -q`.
