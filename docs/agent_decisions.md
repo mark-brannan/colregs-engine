@@ -117,3 +117,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t034036z
 - python tests bind colregs' Gherkin steps with pytest-bdd, plus jsonschema to validate the Given; both test-only dependencies ([#211](https://github.com/mark-brannan/colregs-engine/pull/211))
+
+### 20261225t035539z
+- The dispatch run compares ten times the per-push sample, not the whole fact space, which would take over a computer-year Undo: revert ([#212](https://github.com/mark-brannan/colregs-engine/pull/212))
