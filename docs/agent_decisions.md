@@ -114,3 +114,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t031314z
 - Python appraisal reads notes of an unidentified vessel internally; indicated still raises Python takes encounter entries from those in force under the jurisdiction (ADR 0018); same answers as TypeScript today Python follows the TypeScript engine, not circumstances.schema.json, on which vessel carries observed notes The reduced third-vessel fixture is replayed with a real third vessel Undo: revert the PR ([#210](https://github.com/mark-brannan/colregs-engine/pull/210))
+
+### 20261225t034036z
+- python tests bind colregs' Gherkin steps with pytest-bdd, plus jsonschema to validate the Given; both test-only dependencies ([#211](https://github.com/mark-brannan/colregs-engine/pull/211))
