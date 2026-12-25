@@ -105,3 +105,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261220t030913z
 - Drop the pinned total record count from the modifier-refinement test Undo: revert test/enumerate-modifier-refinement.test.ts ([#206](https://github.com/mark-brannan/colregs-engine/pull/206))
+
+### 20261225t014317z
+- cevni throws: the applicability data names no entry for it, so it resolved to intl like a typo did evaluateCircumstances and evaluateCompliance resolve no jurisdiction and still ignore the option a plain Error, as fact validation throws, no new error class Undo: revert ([#124](https://github.com/mark-brannan/colregs-engine/issues/124)) (no PR, branch main)
