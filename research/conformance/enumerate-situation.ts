@@ -697,6 +697,23 @@ export function estimateSituations(
   probes: number,
   seed = 1,
 ): number {
+  let sum = 0;
+  for (const { assignment, weight } of randomPaths(data, axes, probes, seed)) {
+    if (witnessedFacts(axes, assignment) !== undefined) sum += weight;
+  }
+  return sum / probes;
+}
+
+/** `count` random root-to-leaf paths of the walk, each with the product of the
+ * branching met on it. A fixed seed gives the same paths. With `toward`, an
+ * axis takes only the values that meet that `when`'s top-level constraints. */
+function* randomPaths(
+  data: ApplicabilityData,
+  axes: readonly SituationAxis[],
+  count: number,
+  seed: number,
+  toward?: FramedWhen,
+): Generator<{ assignment: Assignment; weight: number }> {
   const isLive = liveness(data, axes);
   let state = seed >>> 0;
   const random = (): number => {
@@ -707,18 +724,19 @@ export function estimateSituations(
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  let sum = 0;
-  for (let p = 0; p < probes; p++) {
+  for (let p = 0; p < count; p++) {
     const assignment: Assignment = new Map();
     let weight = 1;
     for (const axis of axes) {
-      const values = axis.prunable && !isLive(axis, assignment) ? [axis.pinned] : axis.values;
+      const open = axis.prunable && !isLive(axis, assignment) ? [axis.pinned] : axis.values;
+      const wanted = toward?.top.filter(([key]) => key === axis.key) ?? [];
+      const meeting = open.filter((v) => wanted.every(([key, c]) => satisfiesOne(key, v, c)));
+      const values = meeting.length > 0 ? meeting : open;
       weight *= values.length;
       assignment.set(axis.key, values[Math.floor(random() * values.length)]);
     }
-    if (witnessedFacts(axes, assignment) !== undefined) sum += weight;
+    yield { assignment, weight };
   }
-  return sum / probes;
 }
 
 // ---------------------------------------------------------------------
@@ -775,4 +793,32 @@ export function overrideClusters(data: ApplicabilityData): SituationCluster[] {
       axes: extractSituationAxes(own, { bothFrames: true }).axes,
     };
   });
+}
+
+/** A sample spread over every cluster: a cluster of at most `n` situations
+ * whole, and about `n` random paths of a larger one, less those no vessel
+ * realises. Half the paths are steered toward the cluster's predicates, each in
+ * turn, since a plain random path seldom reaches a narrow one. */
+export function* sampleSituations(
+  clusters: readonly SituationCluster[],
+  n: number,
+): Generator<Situation> {
+  for (const { data, axes } of clusters) {
+    const first: Situation[] = [];
+    for (const situation of enumerateSituations(data, axes)) {
+      if (first.push(situation) > n) break;
+    }
+    if (first.length <= n) {
+      yield* first;
+      continue;
+    }
+    const aims = data.entries.flatMap(collectWhens).flatMap((when) => [framed(when), undefined]);
+    const share = Math.ceil(n / aims.length);
+    for (const [seed, toward] of aims.entries()) {
+      for (const { assignment } of randomPaths(data, axes, share, seed, toward)) {
+        const situation = buildSituation(axes, assignment);
+        if (situation !== undefined) yield situation;
+      }
+    }
+  }
 }

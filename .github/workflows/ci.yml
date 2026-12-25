@@ -42,20 +42,25 @@ jobs:
       # the emitted ESM, would pass typecheck and tests and break consumers.
       - run: npm run build
 
-  # The Python package (python/) against the fixtures in colregs' PyPI release.
+  # The Python package (python/): colregs' fixtures from its PyPI release, then
+  # its answers against the TypeScript engine's on a sample spread over the
+  # fact spaces (research/conformance/agree.ts), ten times larger on dispatch.
   python:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
-    defaults:
-      run:
-        working-directory: python
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 5 || 2 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.10'
-      - run: pip install -e '.[test]'
+      - run: pip install -e './python[test]'
       - run: pytest -q
+        working-directory: python
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run agree -- --records=${{ github.event_name == 'workflow_dispatch' && 40000 || 4000 }}
 
   # The conformance harness (research/conformance/) on a pull_request: the
   # first 100k records per jurisdiction, in-process, about half a minute;
