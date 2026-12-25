@@ -108,3 +108,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t014317z
 - cevni throws: the applicability data names no entry for it, so it resolved to intl like a typo did evaluateCircumstances and evaluateCompliance resolve no jurisdiction and still ignore the option a plain Error, as fact validation throws, no new error class Undo: revert ([#124](https://github.com/mark-brannan/colregs-engine/issues/124)) (no PR, branch main)
+
+### 20261225t014813z
+- Python signals result omits TypeScript's deprecated aliases optionalAdditions and sourceEntry Python evaluate takes one option, jurisdiction; data and dataVersion are not carried every malformed input to Python evaluate raises ValueError, a wrong type included cevni is an unknown jurisdiction to Python evaluate: no applicability entry names it the python CI job runs on Python 3.10 alone root README drops (stub) from the Python line Undo: revert mark-brannan/colregs-engine#208 ([#208](https://github.com/mark-brannan/colregs-engine/pull/208))
