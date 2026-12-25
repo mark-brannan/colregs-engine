@@ -6,10 +6,12 @@
 // the unfiltered byId map -- the suppression tombstone was bypassed by the
 // relation graph. byId is now built from jurisdictionEntries() too, so an
 // import of a suppressed (or foreign-jurisdiction) entry fails closed via
-// importRef's existing `if (!ref) throw`.
+// importRef's existing `if (!ref) throw`. A jurisdiction the data does not
+// name throws rather than reading as `intl`.
 
 import { describe, expect, it } from 'vitest';
-import { evaluateSignals } from '../src/evaluate';
+import { appliedSignalsEntries, evaluateSignals } from '../src/evaluate';
+import { evaluate } from '../src/unified';
 import type { ApplicabilityData, Entry } from '../src/types';
 
 const suppressed: Entry = {
@@ -55,5 +57,20 @@ describe('jurisdiction filtering: rel:includes cannot resurrect a suppressed ent
     const result = evaluateSignals({}, { data, jurisdiction: 'intl' });
     const entryIds = result.displays.flatMap((d) => d.entries);
     expect(entryIds).toContain('suppressedIntl');
+  });
+});
+
+describe('an unrecognized jurisdiction', () => {
+  const opts = { jurisdiction: 'us/inand' };
+
+  it('throws from every verb that resolves entries', () => {
+    const unknown = /unknown jurisdiction 'us\/inand'/;
+    expect(() => evaluateSignals({}, opts)).toThrow(unknown);
+    expect(() => appliedSignalsEntries({}, opts)).toThrow(unknown);
+    expect(() => evaluate({ self: { fact: {} } }, opts).signals).toThrow(unknown);
+  });
+
+  it.each(['intl', 'us/inland'])('%s is recognized', (jurisdiction) => {
+    expect(() => evaluateSignals({}, { jurisdiction })).not.toThrow();
   });
 });
