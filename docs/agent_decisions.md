@@ -123,3 +123,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t035543z
 - The Python engine reads the npm colregs package's data in the comparison, so a PyPI release ahead of the npm pin cannot fail it Undo: revert ([#212](https://github.com/mark-brannan/colregs-engine/pull/212))
+
+### 20261225t035547z
+- The two deprecated TypeScript aliases sourceEntry and optionalAdditions are left out of the comparison Undo: revert ([#212](https://github.com/mark-brannan/colregs-engine/pull/212))
