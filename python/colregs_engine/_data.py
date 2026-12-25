@@ -21,7 +21,23 @@ APPLICABILITY = {
     "known_omissions": [],
     **_load("applicability.json"),
 }
-FACTS = {"modifiers": {}, "numerics": {}, "booleans": {}, "enums": {}, **_load("facts.json")}
+_NO_SITUATION = {
+    "kinematics": {},
+    "geometry": {"directional": {}, "symmetric": {}},
+    "history": {},
+    "environment": {},
+    "acts": {},
+}
+FACTS = {
+    "modifiers": {},
+    "numerics": {},
+    "booleans": {},
+    "enums": {},
+    "derived": {},
+    "situation": _NO_SITUATION,
+    **_load("facts.json"),
+}
+LIGHTS = _load("lights.json")["lights"]
 
 JURISDICTIONS = tuple(
     dict.fromkeys(
@@ -55,3 +71,20 @@ def entries_in_force(jurisdiction):
 
 def category(entry):
     return entry.get("category", "category:display")
+
+
+def provenance(categories):
+    """What a reading of these categories read, and so what it does not cover."""
+    return {
+        "evaluated_categories": list(categories),
+        "jurisdictions": list(
+            dict.fromkeys(
+                e["jurisdiction"] for e in APPLICABILITY["entries"] if category(e) in categories
+            )
+        ),
+        "represented": [
+            {key: p[key] for key in ("id", "jurisdiction", "cite", "category")}
+            for p in APPLICABILITY["represented_paragraphs"]
+        ],
+        "known_omissions": [dict(o) for o in APPLICABILITY["known_omissions"]],
+    }

@@ -36,7 +36,9 @@ def _satisfies(value, constraint):
         return not _satisfies(value, constraint["not"])
     if "any_of" in constraint:
         return _satisfies(value, constraint["any_of"])
-    return all(_BOUNDS[name](value, bound) for name, bound in constraint.items())
+    return value is not None and all(
+        _BOUNDS[name](value, bound) for name, bound in constraint.items()
+    )
 
 
 def holds(when, facts, granted=frozenset()):

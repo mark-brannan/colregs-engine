@@ -1,5 +1,4 @@
-"""Replays colregs' JSON fixtures through `evaluate`. Until the appraisal is
-written its cases are expected failures on NotImplementedError."""
+"""Replays colregs' JSON fixtures through `evaluate`."""
 
 import json
 
@@ -9,6 +8,7 @@ import colregs
 from colregs_engine import evaluate
 
 NM_IN_M = 1852
+SECTOR_BEARING = {"ahead": 0, "starboard": 90, "astern": 180, "port": 270}
 
 
 def _load(name):
@@ -31,9 +31,15 @@ def _vessel(v):
     return {k: v[k] for k in ("fact", "kin", "act", "hist", "geo") if k in v}
 
 
+def _vessels_in(sector, facts):
+    """The vessels a Situation reduces to facts about one sector around self."""
+    where = {"bearing_deg": SECTOR_BEARING[sector], "range_nm": facts["nearest_nm"]}
+    return [{"fact": {}, **where} for _ in range(facts["count"])]
+
+
 def _circumstances(situation):
-    """A two-vessel Situation as Circumstances: the inverse of the
-    TypeScript `situationFor`, so the appraisal of the one other rebuilds it."""
+    """A Situation as Circumstances: the inverse of the TypeScript
+    `situationFor`, so the appraisal of the first other rebuilds it."""
     pair = situation.get("pair", {})
     pair_geo = dict(pair.get("geo", {}))
     other = _vessel(situation["other"])
@@ -45,14 +51,17 @@ def _circumstances(situation):
         other["geo"] = {**other.get("geo", {}), **pair_geo}
     c = {
         "self": _vessel(situation["self"]),
-        "others": [other] + [_vessel(o) for o in situation.get("others", [])],
+        "others": [
+            other,
+            *(v for s in situation.get("others", {}).items() for v in _vessels_in(*s)),
+        ],
     }
     if "env" in pair:
         c["conditions"] = pair["env"]
     return c
 
 
-def _replay(cases, given, marks=()):
+def _replay(cases, given):
     return [
         pytest.param(
             given(case),
@@ -60,7 +69,6 @@ def _replay(cases, given, marks=()):
             case.get("status", "binding") == "binding",
             case.get("roles"),
             id=case["name"],
-            marks=marks,
         )
         for case in cases
     ]
@@ -92,11 +100,7 @@ def test_signals(given, expect, binding, roles):
 # A binding case carrying `roles` also binds the pooled roles (ADR 0016).
 @pytest.mark.parametrize(
     "given,expect,binding,roles",
-    _replay(
-        SITUATIONS,
-        lambda c: _circumstances(c["situation"]),
-        marks=pytest.mark.xfail(raises=NotImplementedError, strict=True),
-    ),
+    _replay(SITUATIONS, lambda c: _circumstances(c["situation"])),
 )
 def test_appraisal(given, expect, binding, roles):
     result = evaluate(given).appraisal["others"][0]["evaluation"]
