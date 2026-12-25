@@ -16,7 +16,7 @@ _BOUNDS = {
     "gte": operator.ge,
     "gt": operator.gt,
     "lte": operator.le,
-    "lt": operator.le,
+    "lt": operator.lt,
 }
 
 
