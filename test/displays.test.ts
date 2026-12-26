@@ -692,6 +692,23 @@ describe('a chain of replaced entries (us/inland 24(f) over 24(f) over 24(e))', 
     ]);
   });
 
+  it.each(['as filed', 'reversed'])(
+    'a chain of alternatives stands in for nothing, data %s',
+    (order) => {
+      const links = ['rule:24f_i', 'rule:24f_i:special_flashing'];
+      const entries = applicability.entries.map(
+        (e): Entry => (links.includes(e.id) ? { ...e, modality: 'modality:may' } : e),
+      );
+      if (order === 'reversed') entries.reverse();
+      const found = inland(towed('pushed_ahead'), { ...applicability, entries });
+      expect(found.map((d) => d.join()).sort()).toEqual([
+        'rule:24e',
+        'rule:24e,rule:24f_i:special_flashing',
+        'rule:24f_i',
+      ]);
+    },
+  );
+
   it('a cycle shows nothing and ends: no display', () => {
     const data = relink('rule:24f_i', ['rule:24e', 'rule:24f_i:special_flashing']);
     expect(inland(towed('pushed_ahead'), data)).toEqual([]);

@@ -243,7 +243,7 @@ class _Reading:
         excluded = {id for c in members.values() for id in c.excludes}
         if members.keys() & (replaced | excluded):
             return None
-        chained = self._replaced_through(members.values())
+        chained = _replaced_through(members.values(), {c.id: c for c in required})
         if any(c.id not in members and c.id not in chained for c in required):
             return None
         for c in members.values():
@@ -253,21 +253,6 @@ class _Reading:
                 if any(id in self.applied and id not in members for id in includes):
                     return None
         return members
-
-    def _replaced_through(self, members):
-        """The ids `members` stand in lieu of: what each replaces, and what each
-        of those replaces in turn. A link that is not a component ends its chain."""
-        replaced = set()
-        queue = list(members)
-        # The queue grows as it is walked; `replaced` keeps a cycle from looping.
-        for c in queue:
-            for id in c.replaces:
-                if id in replaced:
-                    continue
-                replaced.add(id)
-                if id in self.components:
-                    queue.append(self.components[id])
-        return replaced
 
     def _signals(self, component, kind):
         via = {"via": component.via} if component.via else {}
@@ -340,6 +325,23 @@ class _Reading:
             "categories": {id: category(self.entries[id]) for id in self.modalities},
             "provenance": provenance(("category:display",)),
         }
+
+
+def _replaced_through(members, links):
+    """The ids `members` stand in lieu of: what each replaces, and what each of
+    those replaces in turn. A chain passes through `links` only: an alternative
+    not shown replaces nothing."""
+    replaced = set()
+    queue = list(members)
+    # The queue grows as it is walked; `replaced` keeps a cycle from looping.
+    for c in queue:
+        for id in c.replaces:
+            if id in replaced:
+                continue
+            replaced.add(id)
+            if id in links:
+                queue.append(links[id])
+    return replaced
 
 
 def _tightness(a, b):

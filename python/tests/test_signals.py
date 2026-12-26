@@ -194,6 +194,23 @@ def test_a_missing_link_ends_the_chain_and_the_base_stays_on(monkeypatch):
     assert inland_towed("pushed_ahead") == [["rule:24e", "rule:24f_i:special_flashing"]]
 
 
+@pytest.mark.parametrize("step", [1, -1], ids=["as filed", "reversed"])
+def test_a_chain_of_alternatives_stands_in_for_nothing(monkeypatch, step):
+    def make_optional(entries):
+        for id in ("rule:24f_i", "rule:24f_i:special_flashing"):
+            entries[id] = {**entries[id], "modality": "modality:may"}
+        reordered = list(entries.items())[::step]
+        entries.clear()
+        entries.update(reordered)
+
+    relinked(monkeypatch, make_optional)
+    assert sorted(inland_towed("pushed_ahead")) == [
+        ["rule:24e"],
+        ["rule:24e", "rule:24f_i:special_flashing"],
+        ["rule:24f_i"],
+    ]
+
+
 def test_a_cycle_of_replacements_shows_nothing(monkeypatch):
     def close_the_loop(entries):
         entries["rule:24f_i"] = {
