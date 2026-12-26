@@ -126,3 +126,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261225t035547z
 - The two deprecated TypeScript aliases sourceEntry and optionalAdditions are left out of the comparison Undo: revert ([#212](https://github.com/mark-brannan/colregs-engine/pull/212))
+
+### 20261226t180313z
+- A chain link that is not in play ends the chain: the base entry stays on the display rather than the reading giving no display (no PR, branch main)
