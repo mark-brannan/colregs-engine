@@ -13,7 +13,7 @@ import {
 } from '../src/index';
 import type { Circumstances, CircumstancesVessel, Observed, Situation } from '../src/index';
 import type { ApplicabilityData } from '../src/types';
-import { circumstancesOf } from './circumstances-of';
+import { circumstancesOf } from '../research/conformance/circumstances-of';
 
 const fixtures = situationFixturesJson as unknown as {
   cases: { name: string; situation: Situation }[];
