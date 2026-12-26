@@ -993,7 +993,7 @@ export function evaluateSignals(facts: FactRecord, opts: EvaluateOptions = {}): 
 
     // Every required node must be present or replaced, directly or through a
     // chain of nodes that starts at a present one.
-    const replaced = replacedThrough(members.values(), nodes);
+    const replaced = replacedThrough(members.values(), new Map(required.map((n) => [n.id, n])));
     if (required.some((n) => !members.has(n.id) && !replaced.has(n.id))) continue;
 
     const lights: DisplayLight[] = [];
