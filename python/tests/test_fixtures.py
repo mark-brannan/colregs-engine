@@ -100,10 +100,14 @@ def test_signals(given, expect, binding, roles):
 # A binding case carrying `roles` also binds the pooled roles (ADR 0016).
 @pytest.mark.parametrize(
     "given,expect,binding,roles",
-    _replay(SITUATIONS, lambda c: _circumstances(c["situation"])),
+    _replay(
+        SITUATIONS,
+        lambda c: (_circumstances(c["situation"]), c.get("jurisdiction", "intl")),
+    ),
 )
 def test_appraisal(given, expect, binding, roles):
-    result = evaluate(given).appraisal["others"][0]["evaluation"]
+    circumstances, jurisdiction = given
+    result = evaluate(circumstances, jurisdiction=jurisdiction).appraisal["others"][0]["evaluation"]
     if binding:
         _assert_applied(result, expect)
         if roles is not None:
