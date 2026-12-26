@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.15](https://github.com/mark-brannan/colregs-engine/compare/v0.1.14...v0.1.15) (2026-12-26)
+
+
+### Added
+
+* **python:** the appraisal reading of evaluate(circumstances) ([#210](https://github.com/mark-brannan/colregs-engine/issues/210)) ([d9ecc56](https://github.com/mark-brannan/colregs-engine/commit/d9ecc56dc83c56354db9e8b5d5068f3ebe295fbf))
+* **python:** the signals reading of evaluate(circumstances) ([#208](https://github.com/mark-brannan/colregs-engine/issues/208)) ([8c9371a](https://github.com/mark-brannan/colregs-engine/commit/8c9371a8837cceefb1ba6705726d932c4132fa08))
+
+
+### Fixed
+
+* **evaluate:** throw on an unrecognized jurisdiction ([#207](https://github.com/mark-brannan/colregs-engine/issues/207)) ([077c3d6](https://github.com/mark-brannan/colregs-engine/commit/077c3d6be3492f803cf26c342d3c02b2f26bced7))
+
 ## [0.1.14](https://github.com/mark-brannan/colregs-engine/compare/v0.1.13...v0.1.14) (2026-12-20)
 
 
