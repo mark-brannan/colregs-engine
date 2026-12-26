@@ -25,6 +25,7 @@ interface SituationFixtureCase {
   expect: Expectation[];
   situation: Situation;
   roles?: FixtureRoles;
+  jurisdiction?: string;
 }
 
 const fixtures = situationFixturesJson as unknown as {
@@ -39,6 +40,7 @@ describe('colregs situation fixtures (verbatim replay)', () => {
   });
 
   for (const c of fixtures.cases) {
+    const opts = { jurisdiction: c.jurisdiction };
     it(`${c.name}: situation is assignable and validates`, () => {
       const situation: Situation = c.situation;
       expect(() => validateSituation(situation)).not.toThrow();
@@ -47,7 +49,7 @@ describe('colregs situation fixtures (verbatim replay)', () => {
     if (c.status !== 'binding') continue;
 
     it(`${c.name}: applied entries match`, () => {
-      expect([...evaluateCircumstances(c.situation).applied].sort()).toEqual(
+      expect([...evaluateCircumstances(c.situation, opts).applied].sort()).toEqual(
         c.expect.map(idOf).sort(),
       );
     });
@@ -55,7 +57,7 @@ describe('colregs situation fixtures (verbatim replay)', () => {
     const withModality = c.expect.filter((e) => typeof e !== 'string');
     if (withModality.length > 0) {
       it(`${c.name}: expected modalities match`, () => {
-        const result = evaluateCircumstances(c.situation);
+        const result = evaluateCircumstances(c.situation, opts);
         for (const e of withModality) {
           expect(result.modalities[idOf(e)]).toBe((e as { modality: string }).modality);
         }
@@ -64,7 +66,7 @@ describe('colregs situation fixtures (verbatim replay)', () => {
 
     if (!c.roles) continue;
     it(`${c.name}: pooled roles match (ADR 0016)`, () => {
-      const result = evaluateCircumstances(c.situation);
+      const result = evaluateCircumstances(c.situation, opts);
       expect(result.roles).toEqual(c.roles);
     });
   }

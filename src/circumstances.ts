@@ -7,8 +7,10 @@
 import {
   checkDataVersion,
   COLREGS_VERSION,
+  DEFAULT_JURISDICTION,
   RESOLVED_DATA,
   entryCategory,
+  jurisdictionEntries,
   provenanceOf,
   resolveModality,
   resolveOverrides,
@@ -17,7 +19,6 @@ import {
 import { validateSituation } from './facts.js';
 import { flattenSituation, situationMatches, type FlatSituation } from './situation.js';
 import type {
-  ApplicabilityData,
   CircumstancesEvaluation,
   Entry,
   RuleId,
@@ -92,12 +93,12 @@ function readsEncounter(e: Entry): boolean {
   return ENCOUNTER_CATEGORIES.includes(entryCategory(e)) || isSignal(e);
 }
 
-function appliedEntries(data: ApplicabilityData, flat: FlatSituation): Entry[] {
-  return data.entries.filter((e) => readsEncounter(e) && situationMatches(e.when, flat));
+function appliedEntries(entries: readonly Entry[], flat: FlatSituation): Entry[] {
+  return entries.filter((e) => readsEncounter(e) && situationMatches(e.when, flat));
 }
 
-function precedenceEntries(data: ApplicabilityData, flat: FlatSituation): Entry[] {
-  return data.entries.filter(
+function precedenceEntries(entries: readonly Entry[], flat: FlatSituation): Entry[] {
+  return entries.filter(
     (e) => entryCategory(e) === 'category:precedence' && situationMatches(e.when, flat),
   );
 }
@@ -115,7 +116,7 @@ function precedenceEntries(data: ApplicabilityData, flat: FlatSituation): Entry[
  * once, so the pool keeps exactly one frame's reading per id rather than
  * relying on that holding forever. */
 function pooledRoles(
-  data: ApplicabilityData,
+  entries: readonly Entry[],
   flat: FlatSituation,
   situation: Situation,
 ): {
@@ -131,12 +132,12 @@ function pooledRoles(
   // Swap first, self second, so an entry matching both frames at once keeps
   // a deterministic, self-frame-preferred reading rather than depending on
   // array order.
-  for (const entry of flatSwap ? precedenceEntries(data, flatSwap) : []) {
+  for (const entry of flatSwap ? precedenceEntries(entries, flatSwap) : []) {
     frameOf.set(entry.id, 'swap');
     pooledById.set(entry.id, entry);
     pooledModalities[entry.id] = resolveModality(entry, flatSwap as unknown as FactRecord);
   }
-  for (const entry of precedenceEntries(data, flat)) {
+  for (const entry of precedenceEntries(entries, flat)) {
     frameOf.set(entry.id, 'self');
     pooledById.set(entry.id, entry);
     pooledModalities[entry.id] = resolveModality(entry, flat as unknown as FactRecord);
@@ -163,7 +164,8 @@ function pooledRoles(
 }
 
 /**
- * The ids of the entries whose predicate holds, without resolving relations
+ * The ids of the entries in force under `opts.jurisdiction` (default `intl`)
+ * whose predicate holds, without resolving relations
  * — the situation-fixture contract, as `appliedSignalsEntries` is the
  * applicability-fixture one. Validates `situation` on the same terms.
  *
@@ -175,12 +177,16 @@ export function appliedCircumstancesEntries(
 ): RuleId[] {
   checkDataVersion(opts);
   validateSituation(situation);
-  return appliedEntries(opts.data ?? RESOLVED_DATA, flattenSituation(situation)).map((e) => e.id);
+  const entries = jurisdictionEntries(
+    opts.data ?? RESOLVED_DATA,
+    opts.jurisdiction ?? DEFAULT_JURISDICTION,
+  );
+  return appliedEntries(entries, flattenSituation(situation)).map((e) => e.id);
 }
 
 /**
- * Every `scope`, `classification` and `precedence` entry whose predicate
- * holds for `situation`, with roles, risk-of-collision grounds and
+ * Every `scope`, `classification` and `precedence` entry in force under
+ * `opts.jurisdiction` (default `intl`) whose predicate holds for `situation`, with roles, risk-of-collision grounds and
  * `rel:overrides` resolved in one pass. `fact:rule18_class` is derived per
  * subject before matching, as colregs specifies.
  *
@@ -195,7 +201,8 @@ export function evaluateCircumstances(
   const source: 'resolved' | 'caller' = opts.data ? 'caller' : 'resolved';
   validateSituation(situation);
   const flat = flattenSituation(situation);
-  const applied = appliedEntries(data, flat);
+  const entries = jurisdictionEntries(data, opts.jurisdiction ?? DEFAULT_JURISDICTION);
+  const applied = appliedEntries(entries, flat);
 
   const modalities: Record<RuleId, Modality> = {};
   const categories: Record<RuleId, RuleCategory> = {};
@@ -231,7 +238,7 @@ export function evaluateCircumstances(
     }
   }
 
-  const { roles, overridden: pooledOverridden } = pooledRoles(data, flat, situation);
+  const { roles, overridden: pooledOverridden } = pooledRoles(entries, flat, situation);
   // `overridden`'s self-frame entries win on a ties (they're already visible
   // in `applied`); a pooled pair only adds an id resolveOverrides' self-frame
   // call could never see -- exactly the cross-frame case ADR 0016 exists for.
