@@ -186,6 +186,12 @@ describe('evaluateCircumstances', () => {
     expect(inland.roles.self.map((r) => r.by)).toContain('rule:test_inland');
     expect(inland.roles.self.map((r) => r.by)).not.toContain(by);
     expect(appliedCircumstancesEntries(crossing, opts)).toEqual(inland.applied);
+    expect(() => evaluateCircumstances(crossing, { jurisdiction: 'us/inlnad' })).toThrow(
+      /unknown jurisdiction/,
+    );
+    expect(() => appliedCircumstancesEntries(crossing, { jurisdiction: 'us/inlnad' })).toThrow(
+      /unknown jurisdiction/,
+    );
   });
 
   it('rejects a malformed situation rather than answering', () => {
