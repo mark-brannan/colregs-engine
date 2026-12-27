@@ -135,3 +135,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t214659z
 - multivessel README says starboard side, not bow, for the 15(a) cycle Undo: revert that line ([#217](https://github.com/mark-brannan/colregs-engine/pull/217))
+
+### 20261227t215454z
+- python/pyproject.toml stays in python/, with its version written by release-please the tag is checked against the built wheel's file name no wheel build on pull requests publish with indicated and compliance as stubs Undo: revert ([#218](https://github.com/mark-brannan/colregs-engine/pull/218))
