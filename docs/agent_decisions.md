@@ -129,3 +129,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261226t180313z
 - A chain link that is not in play ends the chain: the base entry stays on the display rather than the reading giving no display (no PR, branch main)
+
+### 20261227t211551z
+- Fixture count test is a floor of 160 rather than an exact 198, so the suite passes on both the pinned colregs and 0.3.15 Undo: restore toBe with the pinned release's fixture count ([#216](https://github.com/mark-brannan/colregs-engine/pull/216))
