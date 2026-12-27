@@ -47,7 +47,10 @@ def _other(own, other, where):
     record = _vessel(other, where)
     if other.detected:
         record["detected"] = _read(other.detected, f"{where}.detected")
-    placed, geometry = relative(own, other)
+    try:
+        placed, geometry = relative(own, other)
+    except ArithmeticError:
+        raise ValueError(f"{where}: its pose or twist, or own's, is out of range.") from None
     return {**record, **placed, "geo": {**geometry, **record.get("geo", {})}}
 
 
@@ -76,10 +79,11 @@ def _value(text):
 
 def _yaw(q):
     """Counter-clockwise from east, None where the orientation is unknown."""
-    parts = (q.x, q.y, q.z, q.w)
-    if not all(map(isfinite, parts)) or not any(parts):
+    size = hypot(q.x, q.y, q.z, q.w)
+    if not size or not isfinite(size):
         return None
-    return atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y**2 + q.z**2))
+    x, y, z, w = q.x / size, q.y / size, q.z / size, q.w / size
+    return atan2(2 * (w * z + x * y), 1 - 2 * (y**2 + z**2))
 
 
 def _velocity(vessel):

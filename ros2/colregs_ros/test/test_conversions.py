@@ -108,6 +108,13 @@ def test_what_is_not_known_is_left_unsaid():
     assert record["geo"] == {}
 
 
+def test_an_orientation_need_not_be_a_unit_quaternion():
+    own = vessel("own", heading=0)
+    own.pose.orientation.z *= 7
+    own.pose.orientation.w *= 7
+    assert her_record(vessel("A", 1, 0), own=own)["bearing_deg"] == pytest.approx(90)
+
+
 def test_a_stated_geometry_is_used_in_place_of_the_computed():
     facts = {**POWER, "geo:tcpa_s": "42"}
     assert her_record(vessel("A", 1, 1, 270, facts=facts))["geo"]["geo:tcpa_s"] == 42
@@ -191,6 +198,9 @@ def test_every_field_of_every_display_is_published(facts, jurisdiction):
         (scene(vessel("A", facts={"geo:tcpa_s": "nan"})), "geo:tcpa_s"),
         (scene(vessel("A"), vessel("A")), "another vessel's"),
         (scene(narrow_channel="true"), "env:narrow_channel"),
+        (scene(vessel("A", 1e-170)), "out of range"),
+        (scene(vessel("A", 1e200)), "out of range"),
+        (scene(vessel("A", 1, 1, speed=1e200)), "out of range"),
         (
             Circumstances(own=Vessel(facts=2 * pairs({"fact:length_m": "3"}))),
             "twice",
