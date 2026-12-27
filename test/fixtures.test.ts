@@ -40,7 +40,8 @@ const fixtures = fixturesJson as unknown as {
 
 describe('colregs applicability fixtures (verbatim replay)', () => {
   it('has the full fixture set', () => {
-    expect(fixtures.cases.length).toBe(160);
+    // A floor, not a count: colregs adds cases between releases.
+    expect(fixtures.cases.length).toBeGreaterThanOrEqual(160);
   });
 
   // The fixtures are colregs' contract, so an evaluation of one must say
