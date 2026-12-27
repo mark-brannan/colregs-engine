@@ -132,3 +132,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t211551z
 - Fixture count test is a floor of 160 rather than an exact 198, so the suite passes on both the pinned colregs and 0.3.15 Undo: restore toBe with the pinned release's fixture count ([#216](https://github.com/mark-brannan/colregs-engine/pull/216))
+
+### 20261227t214659z
+- multivessel README says starboard side, not bow, for the 15(a) cycle Undo: revert that line ([#217](https://github.com/mark-brannan/colregs-engine/pull/217))
