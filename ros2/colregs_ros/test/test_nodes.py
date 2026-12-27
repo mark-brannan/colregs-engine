@@ -57,8 +57,9 @@ def test_circumstances_are_answered_on_both_topics(answered):
 def test_a_refusal_is_published_and_the_node_goes_on(answered):
     wrong = Vessel(facts=[KeyValue(key="fact:propulsion", value="steam")])
     appraisal, signals = answered(Circumstances(own=wrong))
-    assert "steam" in appraisal.error and "steam" in signals.error
-    assert not signals.displays
+    assert "steam" in appraisal.error
+    assert appraisal == Appraisal(header=appraisal.header, error=appraisal.error)
+    assert signals == Signals(header=appraisal.header, error=appraisal.error)
     appraisal, _ = answered(Scene().message("map"))
     assert not appraisal.error
 

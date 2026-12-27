@@ -26,11 +26,7 @@ class Evaluator(Node):
             appraisal = to_appraisal(message, evaluation.appraisal, self._jurisdiction)
             signals = to_signals(message, evaluation.signals, self._jurisdiction)
         except ValueError as refused:
-            told = {
-                "header": message.header,
-                "error": str(refused),
-                "jurisdiction": self._jurisdiction,
-            }
+            told = {"header": message.header, "error": str(refused)}
             appraisal, signals = Appraisal(**told), Signals(**told)
         self._appraisals.publish(appraisal)
         self._signals.publish(signals)

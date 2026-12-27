@@ -15,7 +15,9 @@ docker build -f ros2/Dockerfile -t colregs-ros . && docker run --rm colregs-ros
 ```
 
 Own vessel heads north at 12 knots. A ferry crosses from starboard; a tanker comes up astern.
-At 300 s own turns to starboard and passes astern of the ferry. The node logs each change:
+At 300 s own turns to starboard and passes astern of the ferry. The traffic says there is risk of
+collision while the closest approach is under 0.5 nautical miles and within 20 minutes; that is the
+demo's judgment, not the engine's. The node logs each change:
 
 ```
 t=0 ferry: crossing, own give-way (rule:15a:keep_out_of_the_way), other stand-on (rule:15a:keep_out_of_the_way)

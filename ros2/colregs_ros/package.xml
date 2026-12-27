@@ -3,7 +3,7 @@
   <name>colregs_ros</name>
   <version>0.0.0</version>
   <description>Evaluates the COLREGS for own vessel and the traffic around her, with colregs-engine</description>
-  <maintainer email="mark-brannan@users.noreply.github.com">Solace (Mark) Brannan</maintainer>
+  <maintainer email="mark-brannan@users.noreply.github.com">mark-brannan</maintainer>
   <license>Apache-2.0</license>
   <url type="repository">https://github.com/mark-brannan/colregs-engine</url>
 
