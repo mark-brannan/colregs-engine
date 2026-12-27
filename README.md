@@ -14,6 +14,7 @@ Related packages:
 - [colregs](https://github.com/mark-brannan/colregs) - the data and JSON Schema
 - [colregs-engine](https://github.com/mark-brannan/colregs-engine) - the engine that evaluates rules
 - [python/](python/) - the engine's Python package: `pip install colregs-engine`
+- [ros2/](ros2/) - ROS 2 packages: a node that evaluates own vessel and her traffic
 - [colregs-mcp](https://github.com/mark-brannan/colregs-mcp) - an MCP server so AI can use the engine
 - [nav-wright](https://github.com/mark-brannan/nav-wright) - draws vessels and displays (stub)
 - [searoom](https://github.com/mark-brannan/searoom) - a study tool demo
