@@ -66,7 +66,7 @@ overtakings, or each vessel abaft the other's beam with the pair approaching.
 and 7,757 are 18(f)(i) both ways, two WIG craft.
 
 Every cycle class runs through 13(a) but one: three power-driven vessels each
-with the next on her starboard bow, 15(a) all round.
+with the next on her starboard side, 15(a) all round.
 
 ## The catalogue
 

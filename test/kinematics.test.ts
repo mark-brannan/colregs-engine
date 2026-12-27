@@ -53,7 +53,7 @@ function fly(
 }
 
 describe('unicycle model, hand-computed', () => {
-  it('a quarter circle: 10 m/s at 9 deg/s for 10 s is radius 200/pi, ending abeam to starboard', () => {
+  it('a quarter circle: 10 m/s at 9 deg/s for 10 s is radius 200/pi, ending 045 from the start', () => {
     // r = u / omega = 10 / (pi/20) = 63.662 m; after 90 deg of turn the
     // vessel is r east and r north of where it began, heading east.
     const r = 200 / Math.PI;

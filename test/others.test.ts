@@ -77,13 +77,13 @@ describe('the others sectors', () => {
 describe('bearingAndRange', () => {
   it('measures one degree of latitude due north', () => {
     const r = bearingAndRange({ latitude: 0, longitude: 0 }, { latitude: 1, longitude: 0 });
-    expect(r.bearing_deg).toBeCloseTo(0, 9);
+    expect(r.true_bearing_deg).toBeCloseTo(0, 9);
     expect(r.range_m).toBeCloseTo(111195.08, 1);
   });
 
   it('reads back a point placed by bearing and range', () => {
     const r = bearingAndRange(ORIGIN, at(ORIGIN, 40, 3 * NM_IN_M));
-    expect(r.bearing_deg).toBeCloseTo(40, 6);
+    expect(r.true_bearing_deg).toBeCloseTo(40, 6);
     expect(r.range_m).toBeCloseTo(3 * NM_IN_M, 3);
   });
 });

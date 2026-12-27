@@ -95,7 +95,10 @@ export function sectorOf(relBearingDeg: number): OthersSector {
 
 /** Initial great-circle bearing (true, degrees) and range (metres) from `a`
  * to `b`. */
-export function bearingAndRange(a: Position, b: Position): { bearing_deg: number; range_m: number } {
+export function bearingAndRange(
+  a: Position,
+  b: Position,
+): { true_bearing_deg: number; range_m: number } {
   const rad = Math.PI / 180;
   const phi1 = a.latitude * rad;
   const phi2 = b.latitude * rad;
@@ -105,7 +108,7 @@ export function bearingAndRange(a: Position, b: Position): { bearing_deg: number
   const h =
     Math.sin((phi2 - phi1) / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda / 2) ** 2;
   return {
-    bearing_deg: normalizeDeg(Math.atan2(y, x) / rad),
+    true_bearing_deg: normalizeDeg(Math.atan2(y, x) / rad),
     range_m: 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h))),
   };
 }
@@ -136,13 +139,13 @@ export function placeOthers(self: Vessel, others: Vessel[]): Placement[] {
     if (to === undefined) {
       throw new Error(`reduceOthers: others[${i}] needs kin:position to be placed`);
     }
-    const { bearing_deg, range_m } = bearingAndRange(from, to);
-    const rel = normalizeDeg(bearing_deg - heading);
+    const { true_bearing_deg, range_m } = bearingAndRange(from, to);
+    const rel = normalizeDeg(true_bearing_deg - heading);
     return {
       sector: sectorOf(rel),
       rel_bearing_deg: rel,
       range_m,
-      bearing_of_self_deg: bearingAndRange(to, from).bearing_deg,
+      bearing_of_self_deg: bearingAndRange(to, from).true_bearing_deg,
     };
   });
 }

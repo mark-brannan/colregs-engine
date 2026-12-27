@@ -74,7 +74,8 @@ describe('classify', () => {
 });
 
 // Three vessels a mile from a centre point, 120 degrees apart, each heading
-// for it: each has the next clockwise vessel fine on her starboard bow.
+// for it: each has the next clockwise vessel 30° on her port bow and the
+// other 30° on her starboard bow.
 const CENTRE = { latitude: 50, longitude: -1.4 };
 const converging: Geometry = {
   signature: [],
