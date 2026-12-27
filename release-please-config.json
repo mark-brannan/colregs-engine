@@ -8,6 +8,13 @@
       "versioning": "always-bump-patch",
       "include-v-in-tag": true,
       "include-component-in-tag": false,
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "python/pyproject.toml",
+          "jsonpath": "$.project.version"
+        }
+      ],
       "draft": false,
       "prerelease": false,
       "changelog-sections": [
