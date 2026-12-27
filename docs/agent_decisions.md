@@ -138,3 +138,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t215454z
 - python/pyproject.toml stays in python/, with its version written by release-please the tag is checked against the built wheel's file name no wheel build on pull requests publish with indicated and compliance as stubs Undo: revert ([#218](https://github.com/mark-brannan/colregs-engine/pull/218))
+
+### 20261227t233350z
+- ROS 2 package targets Jazzy facts travel as KeyValue pairs, not typed fields one Circumstances message carries own and all others notes of unidentified vessels are left out of the messages demo's risk of collision: CPA under 0.5 nm within 20 min ROS packages stay at 0.0.0 outside release-please Undo: revert the one choice in ros2/, nothing is published ([#219](https://github.com/mark-brannan/colregs-engine/pull/219))
