@@ -93,6 +93,33 @@ export interface Geometry {
   headings_deg: number[];
 }
 
+/**
+ * Whether six arcs, in `BEARINGS` order, make a triangle, the condition
+ * research/alloy/ThreeVessels.als states: headings are free, so they do
+ * exactly when three interior angles, one from the open window each vessel's
+ * two arcs allow, add to 180 degrees.
+ */
+export function isTriangle(
+  arcs: readonly BearingInterval[],
+  [ab, ac, ba, bc, ca, cb]: readonly number[],
+): boolean {
+  const window = (s: number, t: number): [number, number][] =>
+    [0, 360]
+      .map((turn): [number, number] => [
+        Math.max(0, arcs[t].from_deg - arcs[s].to_deg + turn),
+        Math.min(180, arcs[t].to_deg - arcs[s].from_deg + turn),
+      ])
+      .filter(([lo, hi]) => lo < hi);
+  const closes = (...[a, b, c]: [number, number][][]) =>
+    a.some((x) =>
+      b.some((y) => c.some((z) => x[0] + y[0] + z[0] < 180 && x[1] + y[1] + z[1] > 180)),
+    );
+  return (
+    closes(window(ab, ac), window(bc, ba), window(ca, cb)) ||
+    closes(window(ac, ab), window(ba, bc), window(cb, ca))
+  );
+}
+
 const ORIGIN: Position = { latitude: 50, longitude: -1.4 };
 const NM_IN_M = 1852;
 const EARTH_RADIUS_M = 6371008.8;

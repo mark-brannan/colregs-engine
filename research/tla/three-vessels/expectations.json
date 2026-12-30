@@ -1,0 +1,30 @@
+{
+  "about": "What TLC finds of ThreeVessel.tla, which has no open reading to vary. violated lists the checks expected to fail; every other check must hold, and each reach check fails.",
+  "spec": "ThreeVessel",
+  "vessels": ["a", "b", "c"],
+  "tlc": "tla2tools.jar v1.7.4, sha256 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "base": {},
+  "invariants": [
+    "TypeOK",
+    "InvPartition",
+    "InvRolesExclusive",
+    "InvPairSatisfiable",
+    "InvConflict",
+    "InvEndlessIsCircle",
+    "InvCircleBinds",
+    "InvCircleOpens",
+    "Satisfiable",
+    "InvWaitEnds"
+  ],
+  "properties": ["Prop13d"],
+  "reach": [
+    "NeverCircleCrossing",
+    "NeverCircleOneOvertaking",
+    "NeverCircleTwoOvertaking",
+    "NeverCircleOvertaking",
+    "NeverCircleDrawnOut",
+    "NeverCircleActed",
+    "NeverCircleLate"
+  ],
+  "runs": [{ "name": "three-vessels", "set": {}, "violated": ["Satisfiable", "InvWaitEnds"] }]
+}

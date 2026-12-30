@@ -7,7 +7,7 @@ colregs [`docs/part-b-invariants.md`](https://github.com/mark-brannan/colregs/bl
 `Inv13d` is `INV-13d`.
 
 ```
-npm run tla                       # six readings, one after another
+npm run tla                       # six readings, then three vessels
 npm run tla -- --only=Q55-reset   # one reading
 ```
 
@@ -92,7 +92,7 @@ where one does, they are `Inv17c` and `Inv19d1`/`Inv19d2`.
 ## Traces as fixtures
 
 ```
-npm run tla:traces   # writes traces.json, about half a minute; needs TLC
+npm run tla:traces   # writes both trace files, about 2 min of CPU; needs TLC
 ```
 
 `traces.json` holds the counterexamples as `evaluateCompliance` fixtures: every
@@ -115,4 +115,4 @@ both vessels are power-driven. Risk of collision is not a gate (`Q-50`
 wide). Kinematics: which manoeuvre avoids collision is an input, not
 reachability over a manoeuvring envelope, and "early", "ample time" and
 "so close" are one boolean each, not durations (P4.4). Three vessels
-(P4.3).
+are [a spec of their own](three-vessels/README.md).
