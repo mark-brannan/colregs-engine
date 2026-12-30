@@ -4,7 +4,7 @@ A second check on the [catalogue of give-way cycles](../multivessel/): the
 same three-vessel scenes, stated as constraints and handed to a solver.
 
 ```
-npm run alloy                  # everything: ~2 min on one core
+npm run alloy                  # everything: 94 to 109 s on one core, measured
 npm run alloy -- --only=CYC    # the commands whose name starts so
 ```
 
