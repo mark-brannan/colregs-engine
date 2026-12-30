@@ -300,7 +300,7 @@ function idsOf(c: Circumstances): Set<string> {
 }
 
 /** One of a vessel's notes of another, with its path in the circumstances. */
-interface Note {
+export interface Note {
   entry: Observed;
   path: string;
 }
@@ -349,7 +349,7 @@ function firstRange(notes: Note[]): number | undefined {
 }
 
 /** What observing reads of one pair, self and the other at index i. */
-interface View {
+export interface View {
   /** Rule 3(k): either vessel observes the other visually. */
   inSight: boolean;
   /** Whether either vessel says anything of detecting the other; an empty set
@@ -364,7 +364,7 @@ interface View {
   notes: Note[];
 }
 
-function viewOf(c: Circumstances, i: number): View {
+export function viewOf(c: Circumstances, i: number): View {
   const other = (c.others ?? [])[i];
   const where = `circumstances.others[${i}]`;
   const self = c.self;
@@ -585,7 +585,7 @@ function expand(light: string): string[] {
 /** An entry by id among those in force, the set `evaluateSignals` displays
  * from: the jurisdiction's own over an `intl` one of the same id, suppressed
  * `intl` entries absent. */
-function entryOf(id: string, opts: EvaluateOptions): Entry | undefined {
+export function entryOf(id: string, opts: EvaluateOptions): Entry | undefined {
   const inForce = jurisdictionEntries(
     opts.data ?? RESOLVED_DATA,
     opts.jurisdiction ?? DEFAULT_JURISDICTION,
