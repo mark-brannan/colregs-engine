@@ -184,6 +184,8 @@ assert ThroughOvertaking {
 // compare against and one inside every gap between them. For two power-driven
 // vessels with no overtaking latched, exactly one of 13(b), 14(b) and
 // 15(a)'s crossing holds, with the boundary bearings where each puts them.
+// The 15(a) crossing entry is itself written as the remainder of the other
+// two, so what can fail here is 13(b) and 14(b) holding of one pair at once.
 fun halves: set Int { { i: Int | i >= 0 and i < 64 } }
 pred abaft[i: Int] { i > 20 and i < 44 }
 pred ahead[i: Int] { i =< 2 or i >= 62 }

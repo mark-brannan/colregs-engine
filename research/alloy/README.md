@@ -21,16 +21,16 @@ sha256sum research/alloy/.tools/alloy.jar   # 6037cbeee0e8423c1c468447ed10f5fcf2
 The same 51 cycle classes. Each has a scene, and there is no other: the model
 is finite, so the solver's "no counterexample" covers every scene in it.
 
-| check               | says                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `CYC_nn`            | the catalogued class has a scene                                                                  |
-| `NoOtherCycle`      | no cycle lies outside the catalogue                                                               |
-| `SAIL_nn`           | a class the catalogue lacks, below                                                                |
-| `NoOtherSail`       | with vessels of those kinds let in, nothing beyond the two lists                                  |
-| `OneEntryPerArc`    | each arc of a cycle rests on one entry                                                            |
-| `ThroughOvertaking` | every cycle but 15(a) all round runs through 13(a)                                                |
-| `SectorsPartition`  | two power-driven vessels, none latched: one of 13(b), 14(b), 15(a), at every boundary bearing too |
-| `LayersSuffice`     | the model's reading of `rel:overrides` is complete                                                |
+| check               | says                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CYC_nn`            | the catalogued class has a scene                                                                                                             |
+| `NoOtherCycle`      | no cycle lies outside the catalogue                                                                                                          |
+| `SAIL_nn`           | a class the catalogue lacks, below                                                                                                           |
+| `NoOtherSail`       | with vessels of those kinds let in, nothing beyond the two lists                                                                             |
+| `OneEntryPerArc`    | each arc of a cycle rests on one entry                                                                                                       |
+| `ThroughOvertaking` | every cycle but 15(a) all round runs through 13(a)                                                                                           |
+| `SectorsPartition`  | two power-driven vessels, none latched: never both 13(b) and 14(b), boundary bearings included; the data writes 15(a)'s crossing as the rest |
+| `LayersSuffice`     | the model's reading of `rel:overrides` is complete                                                                                           |
 
 ## Where the two differ
 
