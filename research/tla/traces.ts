@@ -1,6 +1,6 @@
 // Writes TLC's counterexamples as fixtures: to TwoVessel.tla in traces.json,
 // for evaluateCompliance, which test/tla-traces.test.ts replays, and to
-// ThreeVessel.tla in three-vessel-traces.json, each state with the vessels
+// ThreeVessel.tla in three-vessels/traces.json, each state with the vessels
 // placed, which test/tla-three-traces.test.ts replays.
 //
 //   npm run tla:traces
@@ -22,8 +22,8 @@ import {
   stillOf,
   type Fixture as ThreeFixture,
   type State as ThreeState,
-} from './concretise-three.js';
-import { HERE, check, requireTlc, threeVessels, twoVessels, type Model } from './tlc.js';
+} from './three-vessels/concretise.js';
+import { check, requireTlc, threeVessels, twoVessels, type Model } from './tlc.js';
 import { parseTrace } from './tlc-values.js';
 
 requireTlc();
@@ -55,8 +55,8 @@ function counterexamples(model: Model): Found[] {
   });
 }
 
-async function write(file: string, model: Model, fixtures: unknown[]): Promise<void> {
-  const out = join(HERE, file);
+async function write(model: Model, fixtures: unknown[]): Promise<void> {
+  const out = join(model.dir, 'traces.json');
   const text = JSON.stringify({
     note: 'Written by `npm run tla:traces`; README.md says how a state becomes a Situation. Do not edit by hand.',
     tlc: model.tlc,
@@ -67,7 +67,6 @@ async function write(file: string, model: Model, fixtures: unknown[]): Promise<v
 }
 
 await write(
-  'traces.json',
   twoVessels,
   counterexamples(twoVessels).map(({ run, checks, states }): Fixture => {
     const typed = states as State[];
@@ -78,7 +77,6 @@ await write(
 
 const triangles = geometries(bearingIntervals());
 await write(
-  'three-vessel-traces.json',
   threeVessels,
   counterexamples(threeVessels).map(({ checks, states }): ThreeFixture => {
     const typed = states as ThreeState[];

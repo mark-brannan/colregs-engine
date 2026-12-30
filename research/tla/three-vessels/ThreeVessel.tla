@@ -11,6 +11,10 @@
 (* or speed, and the set of vessels it avoids. One that avoids both       *)
 (* others is always on offer, so where no lawful manoeuvre exists it is   *)
 (* the duties that conflict, not the sea room.                            *)
+(*                                                                         *)
+(* The rules are restated here, not taken from TwoVessel.tla: its state   *)
+(* is one pair, and here a duty to one vessel meets a duty to another. A  *)
+(* change to a reading there is made here too.                            *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets, TLC
 

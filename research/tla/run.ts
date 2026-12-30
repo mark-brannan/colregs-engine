@@ -1,6 +1,6 @@
 // Model-checks TwoVessel.tla under each reading in expectations.json, and
-// ThreeVessel.tla by three-vessel-expectations.json, with TLC, and compares
-// what fails against what is expected.
+// three-vessels/ThreeVessel.tla by the expectations beside it, with TLC, and
+// compares what fails against what is expected.
 //
 //   npm run tla                      # every run, in sequence
 //   npm run tla -- --only=Q55-reset  # one run

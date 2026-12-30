@@ -1,4 +1,4 @@
-// One TLC pass over TwoVessel.tla or ThreeVessel.tla, or over a module that
+// One TLC pass over TwoVessel.tla or three-vessels/ThreeVessel.tla, or over a module that
 // extends one, for run.ts and traces.ts. Each pass works in its own temporary
 // directory, so TLC's state files and trace modules never land in the tree.
 
@@ -21,8 +21,9 @@ export interface Run {
   set: Readings;
   violated: string[];
 }
-/** What one spec is checked for: an expectations file. */
+/** What one spec is checked for: an expectations file, and the folder it is in. */
 export interface Model {
+  dir: string;
   spec: string;
   vessels: string[];
   tlc: string;
@@ -33,12 +34,15 @@ export interface Model {
   runs: Run[];
 }
 
-export const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = dirname(fileURLToPath(import.meta.url));
 export const RUN_TIMEOUT_MS = 203_000; // the slowest measured pass (`trigger-free`, 203 s); see README
 
-const read = (file: string) => JSON.parse(readFileSync(join(HERE, file), 'utf8')) as Model;
-export const twoVessels = read('expectations.json');
-export const threeVessels = read('three-vessel-expectations.json');
+const read = (dir: string): Model => ({
+  ...(JSON.parse(readFileSync(join(dir, 'expectations.json'), 'utf8')) as Omit<Model, 'dir'>),
+  dir,
+});
+export const twoVessels = read(HERE);
+export const threeVessels = read(join(HERE, 'three-vessels'));
 
 const jar = process.env.TLA2TOOLS ?? join(HERE, '.tools', 'tla2tools.jar');
 
@@ -77,7 +81,7 @@ export function check(
   const dir = mkdtempSync(join(tmpdir(), 'tla-'));
   try {
     for (const m of new Set([model.spec, module]))
-      copyFileSync(join(HERE, `${m}.tla`), join(dir, `${m}.tla`));
+      copyFileSync(join(model.dir, `${m}.tla`), join(dir, `${m}.tla`));
     writeFileSync(join(dir, `${module}.cfg`), config(model, readings, checks, module));
     const start = Date.now();
     const tlc = spawnSync(

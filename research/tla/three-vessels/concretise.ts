@@ -3,9 +3,9 @@
 // sector the spec has it in; from one state to the next it is a new still,
 // not the vessels' tracks.
 
-import { placeOthers } from '../../src/others.js';
-import type { Situation, Vessel } from '../../src/index.js';
-import { BEARINGS, type Geometry } from '../multivessel/scene.js';
+import { placeOthers } from '../../../src/others.js';
+import type { Situation, Vessel } from '../../../src/index.js';
+import { BEARINGS, type Geometry } from '../../multivessel/scene.js';
 
 export type V = 'a' | 'b' | 'c';
 export const VESSELS: readonly V[] = ['a', 'b', 'c'];

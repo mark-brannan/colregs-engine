@@ -1,5 +1,5 @@
 // The model checker's three-vessel counterexamples
-// (research/tla/three-vessel-traces.json), each pair replayed through the
+// (research/tla/three-vessels/traces.json), each pair replayed through the
 // engine, and the give-way circles read by the three-vessel harness.
 
 import { readFileSync } from 'node:fs';
@@ -19,14 +19,14 @@ import {
   type PairKey,
   type State,
   type V,
-} from '../research/tla/concretise-three.js';
+} from '../research/tla/three-vessels/concretise.js';
 import { parseValue } from '../research/tla/tlc-values.js';
 import { evaluateCircumstances } from '../src/index';
 
-const TLA = join(dirname(fileURLToPath(import.meta.url)), '../research/tla');
+const TLA = join(dirname(fileURLToPath(import.meta.url)), '../research/tla/three-vessels');
 const read = (name: string) => JSON.parse(readFileSync(join(TLA, name), 'utf8'));
-const { fixtures } = read('three-vessel-traces.json') as { fixtures: Fixture[] };
-const model = read('three-vessel-expectations.json') as {
+const { fixtures } = read('traces.json') as { fixtures: Fixture[] };
+const model = read('expectations.json') as {
   reach: string[];
   runs: { violated: string[] }[];
 };
