@@ -68,5 +68,6 @@
       "research/z3/encode.ts": 48,
       "research/z3/run.ts": 27
     }
-  }
+  },
+  "decision_verbs": {}
 }
