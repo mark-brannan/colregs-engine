@@ -166,7 +166,8 @@ before.
    fixture in [`research/conformance/`](research/conformance/), which explains
    how to run it and how a finding is triaged.
 2. The same properties handed to a solver: Z3 over the applicability table
-   ([`research/z3/`](research/z3/)), Alloy for the encounter sectors. This is for anyone who distrusts "we ran
+   ([`research/z3/`](research/z3/)), Alloy for the encounter sectors
+   ([`research/alloy/`](research/alloy/)). This is for anyone who distrusts "we ran
    a lot of tests", which is a reasonable thing to distrust.
 3. A Rocq proof that partitioning at the thresholds misses nothing, which
    promotes step 1 from a big test to an actual proof.

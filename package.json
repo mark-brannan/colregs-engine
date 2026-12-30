@@ -42,6 +42,7 @@
     "z3": "tsx research/z3/run.ts",
     "tla": "tsx research/tla/run.ts",
     "tla:traces": "tsx research/tla/traces.ts",
+    "alloy": "tsx research/alloy/run.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

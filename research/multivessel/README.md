@@ -29,9 +29,10 @@ The arcs cut relative bearing at the constants the encounter entries compare
 The kinds are every class colregs' `fact:rule18_class` decode yields, and
 none, each realised by Part B's rank witness on a 40 m vessel underway.
 
-Not every six arcs make a triangle. A search over shapes and headings finds a
-witness for each combination that does, re-measured through `placeOthers`:
-8,945 geometries. Every pair approaches with risk of collision stated, its
+Not every six arcs make a triangle. A grid search over shapes and headings
+finds a witness for 8,945 of the 9,953 combinations that do, each re-measured
+through `placeOthers`; the rest are slivers between its steps, and
+[the Alloy model](../alloy/), which has them all, finds no other cycle. Every pair approaches with risk of collision stated, its
 bearing steady. Relabelling a scene's vessels gives the same scene, so each
 is walked once: 8,699,340 in sight. Out of sight no precedence entry can give
 a yielding role, so one scene stands for all of them, as Part B pins an axis
