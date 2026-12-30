@@ -141,3 +141,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261227t233350z
 - ROS 2 package targets Jazzy facts travel as KeyValue pairs, not typed fields one Circumstances message carries own and all others notes of unidentified vessels are left out of the messages demo's risk of collision: CPA under 0.5 nm within 20 min ROS packages stay at 0.0.0 outside release-please Undo: revert the one choice in ros2/, nothing is published ([#219](https://github.com/mark-brannan/colregs-engine/pull/219))
+
+### 20261230t060256z
+- told reads every stated act, intention, agreement and doubt included, because the data's entries key on them answered names a stated manoeuvre in unread instead of refusing the record answered lists Rule 19(d) manoeuvres with no signal, and no astern propulsion under sail where her lights leave in doubt what she is, answered lists no manoeuvres Undo: revert the trial branch; nothing is exported or merged ([#222](https://github.com/mark-brannan/colregs-engine/pull/222))
