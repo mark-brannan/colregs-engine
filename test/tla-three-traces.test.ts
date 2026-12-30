@@ -109,7 +109,7 @@ describe('the sectors three vessels can be in at once', () => {
     const arcs = bearingIntervals();
     const drawn = new Set<string>();
     for (let n = 0; n < arcs.length ** 6; n++) {
-      const signature = [0, 1, 2, 3, 4, 5].map((k) => Math.floor(n / arcs.length ** k) % 5);
+      const signature = [0, 1, 2, 3, 4, 5].map((k) => Math.floor(n / arcs.length ** k) % arcs.length);
       if (!isTriangle(arcs, signature)) continue;
       const s = sectorsOf({ signature });
       drawn.add([s.ab, s.bc, s.ac].map(({ k, by }) => `${k}:${by.join('')}`).join(' '));
