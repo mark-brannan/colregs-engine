@@ -1,5 +1,6 @@
-// Model-checks TwoVessel.tla with TLC under each reading in
-// expectations.json and compares what fails against what is expected.
+// Model-checks TwoVessel.tla under each reading in expectations.json, and
+// three-vessels/ThreeVessel.tla by the expectations beside it, with TLC, and
+// compares what fails against what is expected.
 //
 //   npm run tla                      # every run, in sequence
 //   npm run tla -- --only=Q55-reset  # one run
@@ -19,10 +20,10 @@
 import {
   RUN_TIMEOUT_MS,
   check,
-  expectations,
   requireTlc,
+  threeVessels,
+  twoVessels,
   type Outcome,
-  type Readings,
 } from './tlc.js';
 
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice('--only='.length);
@@ -50,20 +51,23 @@ function report(ok: boolean, label: string, got: Outcome, expected: string): voi
 
 // Per run: one full pass over every check expected to hold, then one pass
 // per expected violation, which TLC ends at its first counterexample.
-const all = [...expectations.invariants, ...expectations.properties];
-const runs = expectations.runs.filter((r) => !only || r.name === only);
+const runs = [twoVessels, threeVessels]
+  .flatMap((model) => model.runs.map((run) => ({ model, run })))
+  .filter(({ run }) => !only || run.name === only);
 if (runs.length === 0) {
-  console.error(`no run named ${only}; runs: ${expectations.runs.map((r) => r.name).join(', ')}`);
+  const names = [twoVessels, threeVessels].flatMap((m) => m.runs.map((r) => r.name));
+  console.error(`no run named ${only}; runs: ${names.join(', ')}`);
   process.exit(2);
 }
-for (const run of runs) {
-  const readings = { ...expectations.base, ...run.set } as Readings;
+for (const { model, run } of runs) {
+  const readings = { ...model.base, ...run.set };
+  const all = [...model.invariants, ...model.properties];
   const holding = all.filter((c) => !run.violated.includes(c));
-  const full = check(readings, holding);
+  const full = check(model, readings, holding);
   const fullOk = full.complete && full.violated.size === 0;
   report(fullOk, `${run.name}: ${holding.length} checks`, full, 'all to hold');
-  for (const name of [...run.violated, ...expectations.reach]) {
-    const got = check(readings, [name]);
+  for (const name of [...run.violated, ...model.reach]) {
+    const got = check(model, readings, [name]);
     const ok = got.violated.size === 1 && got.violated.has(name);
     report(ok, `${run.name}: ${name}`, got, 'a counterexample');
   }

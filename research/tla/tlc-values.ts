@@ -1,7 +1,7 @@
 // Reads the states of a counterexample from TLC's log: strings, numbers,
 // booleans, model values, sets, records and functions, which is every kind
-// of value TwoVessel.tla has. A set becomes an array; a record and a
-// function become an object.
+// of value the specs have. A set becomes an array; a record and a function
+// become an object, a function's key {a, b} being "ab".
 
 const TOKEN = /\s*("[^"]*"|\|->|:>|@@|[A-Za-z_]\w*|\d+|[[\]{}(),])/y;
 
@@ -30,7 +30,7 @@ export function parseValue(text: string): unknown {
   const pairs = (arrow: string, by: string, close: string): Record<string, unknown> => {
     const out: Record<string, unknown> = {};
     do {
-      const key = take();
+      const key = t[i] === '{' ? (value() as string[]).join('') : take();
       take(arrow);
       out[key] = value();
     } while (t[i] === by && take());
