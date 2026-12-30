@@ -4,6 +4,8 @@ research/z3/out/
 research/kinematics/out/
 # TLC, fetched as research/tla/README.md says
 research/tla/.tools/
+# Alloy, fetched as research/alloy/README.md says
+research/alloy/.tools/
 
 # Rocq build products (research/rocq/)
 *.vo

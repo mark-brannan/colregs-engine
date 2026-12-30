@@ -41,6 +41,7 @@
     "multivessel": "tsx research/multivessel/run.ts",
     "z3": "tsx research/z3/run.ts",
     "tla": "tsx research/tla/run.ts",
+    "alloy": "tsx research/alloy/run.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
