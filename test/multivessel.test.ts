@@ -137,6 +137,33 @@ describe('the scene space', () => {
     ]);
   });
 
+  // The condition research/alloy/ThreeVessels.als states: headings are free, so
+  // six arcs make a triangle exactly when three interior angles, one from the
+  // open window each vessel's two arcs allow, add to 180 degrees.
+  it('finds only real triangles, 8,945 of the 9,953 there are', () => {
+    const arcs = space.intervals;
+    const window = (s: number, t: number): [number, number][] =>
+      [0, 360]
+        .map((turn): [number, number] => [
+          Math.max(0, arcs[t].from_deg - arcs[s].to_deg + turn),
+          Math.min(180, arcs[t].to_deg - arcs[s].from_deg + turn),
+        ])
+        .filter(([lo, hi]) => lo < hi);
+    const closes = (...[a, b, c]: [number, number][][]) =>
+      a.some((x) =>
+        b.some((y) => c.some((z) => x[0] + y[0] + z[0] < 180 && x[1] + y[1] + z[1] > 180)),
+      );
+    const isTriangle = ([ab, ac, ba, bc, ca, cb]: number[]) =>
+      closes(window(ab, ac), window(bc, ba), window(ca, cb)) ||
+      closes(window(ac, ab), window(ba, bc), window(cb, ca));
+
+    expect(space.geometries.filter((g) => !isTriangle(g.signature))).toEqual([]);
+    const every = Array.from({ length: arcs.length ** 6 }, (_, n) =>
+      Array.from({ length: 6 }, (_, k) => Math.floor(n / arcs.length ** k) % arcs.length),
+    );
+    expect([space.geometries.length, every.filter(isTriangle).length]).toEqual([8945, 9953]);
+  });
+
   it('pins the out-of-sight scenes: no precedence entry yields there', () => {
     expect(yieldingPossible(RESOLVED_DATA, false)).toBe(false);
     expect(yieldingPossible(RESOLVED_DATA, true)).toBe(true);

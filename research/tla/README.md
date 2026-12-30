@@ -89,6 +89,25 @@ or at its first state (`perfect`).
 `Inv17a2Permission` and `Inv19dAction` are stated where no caveat reaches;
 where one does, they are `Inv17c` and `Inv19d1`/`Inv19d2`.
 
+## Traces as fixtures
+
+```
+npm run tla:traces   # writes traces.json, about half a minute; needs TLC
+```
+
+`traces.json` holds the counterexamples as `evaluateCompliance` fixtures: every
+check in the table of readings, and the `Never…` checks under `base`. `npm test`
+replays them without TLC: at each state the engine must give the spec's encounter
+type and roles, and over the window the phases of 13(d), 16 and 17.
+
+`concretise.ts` makes a state a Situation, `self` being vessel `a`. Each sector
+becomes one bearing inside it and each step 60 s: an order of sectors, not a track.
+
+The engine reads 17(a)(ii) from a stand-on vessel turning; in the spec it is the
+other's non-compliance being apparent, and phase 3 is 17(b). Where these differ,
+`expect` is what the Situations state, `expect_when_modelled` what the spec has,
+and `gap` says why. No verdict is compared: colregs has no conduct entries.
+
 ## What it does not cover
 
 `INV-19e` (its subject is not a pair). Rule 18's ranks and sailing vessels:
@@ -96,4 +115,4 @@ both vessels are power-driven. Risk of collision is not a gate (`Q-50`
 wide). Kinematics: which manoeuvre avoids collision is an input, not
 reachability over a manoeuvring envelope, and "early", "ample time" and
 "so close" are one boolean each, not durations (P4.4). Three vessels
-(P4.3). Next: TLC traces as `evaluateCompliance` fixtures.
+(P4.3).
