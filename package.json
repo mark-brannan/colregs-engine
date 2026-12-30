@@ -35,6 +35,7 @@
     "prepublishOnly": "npm run build",
     "prepare": "npm run build",
     "conformance": "tsx research/conformance/guards.ts && tsx research/conformance/run.ts",
+    "agree": "tsx research/conformance/agree.ts",
     "generate": "tsx scripts/generate-schema-types.ts && tsx scripts/generate-fact-record.ts && tsx scripts/generate-operations-interface.ts",
     "generate:check": "npm run generate && git add --intent-to-add -- src/generated && git diff --exit-code -- src/generated",
     "kinematics": "tsx research/kinematics/run.ts",

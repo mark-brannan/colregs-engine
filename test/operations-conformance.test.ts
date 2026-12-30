@@ -16,7 +16,7 @@ import applicabilityFixturesJson from 'colregs/fixtures/applicability-fixtures.j
 import situationFixturesJson from 'colregs/fixtures/situation-fixtures.json';
 import { evaluate, evaluateCircumstances, evaluateSignals } from '../src/index';
 import type { FactRecord, Situation } from '../src/index';
-import { circumstancesOf } from './circumstances-of';
+import { circumstancesOf } from '../research/conformance/circumstances-of';
 
 const SCHEMA_DIR = 'node_modules/colregs/schema';
 

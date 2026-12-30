@@ -385,6 +385,25 @@ export function* enumerateRecords(axes: Axis[], shard: Shard = WHOLE_SPACE): Gen
   for (const { facts } of enumerateIndexed(axes, shard)) yield facts;
 }
 
+function isPrime(n: number): boolean {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+}
+
+/**
+ * Up to `n` base records at even steps over the whole space, each with its
+ * modifier expansions. The step is a prime larger than every axis, so it
+ * shares no factor with one, and each axis runs through all of its values.
+ */
+export function* sampleRecords(axes: Axis[], n: number): Generator<FactRecord> {
+  const sizes = splitAxes(axes).baseAxes.map((a) => a.values.length);
+  const total = sizes.reduce((acc, s) => acc * s, 1);
+  let step = Math.max(Math.ceil(total / n), ...sizes.map((s) => s + 1));
+  while (!isPrime(step)) step++;
+  yield* enumerateRecords(axes, { index: 0, of: step });
+}
+
 export function formatAxisTable(axes: Axis[]): string {
   const lines = ['axis                          kind      representatives'];
   for (const a of axes) {
