@@ -1,0 +1,1078 @@
+{
+  "note": "Written by `npm run tla:traces`; README.md says how a state becomes a Situation. Do not edit by hand.",
+  "tlc": "tla2tools.jar v1.7.4, sha256 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "fixtures": [
+    {
+      "name": "Satisfiable",
+      "checks": ["Satisfiable"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": true, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": true, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 68.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.96681593147842, "longitude": -1.3954833762170349 },
+            "kin:heading_deg": 351.25
+          }
+        }
+      ]
+    },
+    {
+      "name": "InvWaitEnds",
+      "checks": ["InvWaitEnds", "NeverCircleOvertaking"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "overtaking" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": ["a"], "c": ["b"] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": ["b"] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "over", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 68.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.96681593147842, "longitude": -1.3954833762170349 },
+            "kin:heading_deg": 351.25
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 63.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.995223423743695, "longitude": -1.389387384329303 },
+            "kin:heading_deg": 213.75
+          }
+        }
+      ]
+    },
+    {
+      "name": "NeverCircleCrossing",
+      "checks": ["NeverCircleCrossing"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "crossing", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "cross", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "crossing", "ac": "crossing", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "cross", "by": ["a"] },
+            "ac": { "k": "cross", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "crossing", "ac": "crossing", "bc": "crossing" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": ["a"], "c": ["b"] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "cross", "by": ["a"] },
+            "ac": { "k": "cross", "by": ["c"] },
+            "bc": { "k": "cross", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 183.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.992452534689185, "longitude": -1.405475278025052 },
+            "kin:heading_deg": 23.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 203.75
+          },
+          "c": {
+            "kin:position": { "latitude": 50.007547465310815, "longitude": -1.405475278025052 },
+            "kin:heading_deg": 148.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 201.25
+          },
+          "c": {
+            "kin:position": { "latitude": 49.997844630938154, "longitude": -1.412514159773237 },
+            "kin:heading_deg": 68.75
+          }
+        }
+      ]
+    },
+    {
+      "name": "NeverCircleOneOvertaking",
+      "checks": ["NeverCircleOneOvertaking"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "crossing", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "cross", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "crossing", "bc": "crossing" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": ["a"], "c": ["b"] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "cross", "by": ["c"] },
+            "bc": { "k": "cross", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.992452534689185, "longitude": -1.405475278025052 },
+            "kin:heading_deg": 23.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 183.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 306.25
+          },
+          "c": {
+            "kin:position": { "latitude": 50.030189861243265, "longitude": -1.4219011121002083 },
+            "kin:heading_deg": 148.75
+          }
+        }
+      ]
+    },
+    {
+      "name": "NeverCircleTwoOvertaking",
+      "checks": ["NeverCircleTwoOvertaking"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "crossing" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": ["a"], "c": ["b"] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "cross", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 68.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.96681593147842, "longitude": -1.3954833762170349 },
+            "kin:heading_deg": 351.25
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 63.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.995223423743695, "longitude": -1.389387384329303 },
+            "kin:heading_deg": 26.25
+          }
+        }
+      ]
+    },
+    {
+      "name": "NeverCircleDrawnOut",
+      "checks": ["NeverCircleDrawnOut"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["b"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["b"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "overtaking" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": ["a"], "c": ["b"] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": ["b"] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["b"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "over", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 49.98340796573921, "longitude": -1.4022583118914824 },
+            "kin:heading_deg": 358.75
+          },
+          "c": {
+            "kin:position": { "latitude": 50.00829601713039, "longitude": -1.3988708440542585 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 3.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 3.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        }
+      ]
+    },
+    {
+      "name": "NeverCircleActed",
+      "checks": ["NeverCircleActed"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": ["c"], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "overtaking" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": ["a"], "c": [] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": ["c"], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": ["b"] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "over", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 68.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.96681593147842, "longitude": -1.3954833762170349 },
+            "kin:heading_deg": 351.25
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 68.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.96681593147842, "longitude": -1.3954833762170349 },
+            "kin:heading_deg": 351.25
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 63.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.995223423743695, "longitude": -1.389387384329303 },
+            "kin:heading_deg": 213.75
+          }
+        }
+      ]
+    },
+    {
+      "name": "NeverCircleLate",
+      "checks": ["NeverCircleLate"],
+      "states": [
+        {
+          "reads": {
+            "type": { "ab": "none", "ac": "none", "bc": "none" },
+            "gives_way": { "a": [], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": [], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "clear", "by": [] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": false, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": false, "ac": false, "bc": false },
+          "due": { "ab": true, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "none", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": [] },
+            "waits_for": { "a": [], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": [], "bc": [] },
+          "late": { "ab": true, "ac": false, "bc": false },
+          "due": { "ab": true, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "clear", "by": [] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "none" },
+            "gives_way": { "a": ["b"], "b": [], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": [] },
+            "circle": false
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": [] },
+          "late": { "ab": true, "ac": false, "bc": false },
+          "due": { "ab": true, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "clear", "by": [] }
+          }
+        },
+        {
+          "reads": {
+            "type": { "ab": "overtaking", "ac": "overtaking", "bc": "overtaking" },
+            "gives_way": { "a": ["b"], "b": ["c"], "c": ["a"] },
+            "waits_for": { "a": ["c"], "b": [], "c": ["b"] },
+            "circle": true
+          },
+          "acted": { "ab": [], "ac": [], "bc": [] },
+          "hist": { "ab": ["a"], "ac": ["c"], "bc": ["b"] },
+          "late": { "ab": true, "ac": false, "bc": false },
+          "due": { "ab": true, "ac": false, "bc": false },
+          "geo": {
+            "ab": { "k": "over", "by": ["a"] },
+            "ac": { "k": "over", "by": ["c"] },
+            "bc": { "k": "over", "by": ["b"] }
+          }
+        }
+      ],
+      "stills": [
+        {
+          "a": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          },
+          "b": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "c": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": {
+            "kin:position": { "latitude": 49.99170398286961, "longitude": -1.4011291559457413 },
+            "kin:heading_deg": 358.75
+          },
+          "b": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "c": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 178.75
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 68.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.96681593147842, "longitude": -1.3954833762170349 },
+            "kin:heading_deg": 351.25
+          }
+        },
+        {
+          "a": { "kin:position": { "latitude": 50, "longitude": -1.4 }, "kin:heading_deg": 0 },
+          "b": {
+            "kin:position": { "latitude": 50.01659203426079, "longitude": -1.3977416881085174 },
+            "kin:heading_deg": 63.75
+          },
+          "c": {
+            "kin:position": { "latitude": 49.995223423743695, "longitude": -1.389387384329303 },
+            "kin:heading_deg": 213.75
+          }
+        }
+      ]
+    }
+  ]
+}

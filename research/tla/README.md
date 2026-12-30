@@ -1,14 +1,16 @@
-# Two vessels under Rules 13 to 19, in TLA+
+# Two and three vessels under the steering rules, in TLA+
 
-✎ **Pencil.** Step P4.2 of the
+✎ **Pencil.** Steps P4.2 and P4.3 of the
 [research programme](../../docs/research-programme.md): an abstract
-two-vessel spec, checked by TLC as an offline oracle. Invariant names follow
+two-vessel spec, Rules 13 to 19, and a [three-vessel one](#three-vessels),
+Rules 13 to 17, checked by TLC as an offline oracle. Invariant names follow
 colregs [`docs/part-b-invariants.md`](https://github.com/mark-brannan/colregs/blob/main/docs/part-b-invariants.md);
 `Inv13d` is `INV-13d`.
 
 ```
-npm run tla                       # six readings, one after another
-npm run tla -- --only=Q55-reset   # one reading
+npm run tla                          # six readings, then three vessels
+npm run tla -- --only=Q55-reset      # one reading
+npm run tla -- --only=three-vessels
 ```
 
 A reading is one TLC pass over the whole state space plus a pass per
@@ -23,7 +25,7 @@ gh release download v1.7.4 --repo tlaplus/tlaplus --pattern tla2tools.jar --dir 
 sha256sum research/tla/.tools/tla2tools.jar   # 936a2620…0e88, as expectations.json
 ```
 
-## The model
+## The two-vessel model
 
 State: the deeming sector of the moment (overtaking by either vessel,
 head-on, crossing with either on the other's starboard side, past and
@@ -92,7 +94,7 @@ where one does, they are `Inv17c` and `Inv19d1`/`Inv19d2`.
 ## Traces as fixtures
 
 ```
-npm run tla:traces   # writes traces.json, about half a minute; needs TLC
+npm run tla:traces   # writes both trace files, about 2 min of CPU; needs TLC
 ```
 
 `traces.json` holds the counterexamples as `evaluateCompliance` fixtures: every
@@ -114,5 +116,48 @@ and `gap` says why. No verdict is compared: colregs has no conduct entries.
 both vessels are power-driven. Risk of collision is not a gate (`Q-50`
 wide). Kinematics: which manoeuvre avoids collision is an input, not
 reachability over a manoeuvring envelope, and "early", "ample time" and
-"so close" are one boolean each, not durations (P4.4). Three vessels
-(P4.3).
+"so close" are one boolean each, not durations (P4.4).
+
+## Three vessels
+
+`ThreeVessel.tla` puts three power-driven vessels in sight of one another,
+each pair under the two-vessel model's reading of Rules 13 to 17, and looks for
+a circular wait, the condition that deadlocks a set of processes: each vessel
+owes action to one of the others and is held to her course and speed by the
+third. The whole state space is 85,387 states, 105 s in one pass.
+
+TLC finds it in four states, with no vessel in breach of any duty. By crossings
+(`NeverCircleCrossing`; `InvWaitEnds` stops at the same thing by overtakings):
+
+| state | what changes                    | `a`                    | `b`                    | `c`                    |
+| ----- | ------------------------------- | ---------------------- | ---------------------- | ---------------------- |
+| 1     | all clear                       |                        |                        |                        |
+| 2     | `a` has `b` to starboard, 15(a) | owes `b`, free to act  | held for `a`           |                        |
+| 3     | `c` has `a` to starboard        | owes `b`, held for `c` | held for `a`           | owes `a`, free to act  |
+| 4     | `b` has `c` to starboard        | owes `b`, held for `c` | owes `c`, held for `a` | owes `a`, held for `b` |
+
+Rule 16 tells each to act and 17(a)(i) tells each to hold. A manoeuvre
+that avoids both others is always on offer in the spec, so it is the duties
+that conflict, not the sea room.
+
+| check                                                | says                                                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Satisfiable` fails                                  | with no circle: a vessel giving way to one and standing on to another has no lawful manoeuvre once it is time to act                  |
+| `InvPairSatisfiable`, `InvConflict`                  | one encounter alone never does this; that pair of duties is the only conflict                                                         |
+| `InvEndlessIsCircle`                                 | short of a circle, the wait ends at a vessel who is free to act or has acted                                                          |
+| `InvCircleBinds`                                     | in a circle nobody may act, until one has acted already or been seen not to                                                           |
+| `InvCircleOpens`                                     | either opens it: early action before the circle closed, or one vessel's failure, by way of 17(a)(ii)                                  |
+| `NeverCircleCrossing` … `NeverCircleOvertaking` fail | the four cycles of power-driven vessels in [the catalogue](../multivessel/findings/README.md) are reached: `CYC-51`, `19`, `08`, `07` |
+| `NeverCircleDrawnOut` fails                          | a circle the bearings of the moment do not show, one arc of it carried by 13(d)                                                       |
+
+`npm run tla:traces` writes the counterexamples to `three-vessel-traces.json`,
+each state with a triangle that puts the vessels in its sectors: a still, not a
+track. `npm test` reads every pair of every state through the engine.
+
+The time to act, and its being apparent that the give-way vessel is not acting,
+are one boolean each per pair, in that order. The geometry moves freely, so a
+circle may also open by the vessels drawing clear; the spec does not say how
+likely that is. Fog, the caveats of `Q-31`, 17(b) and Rule 18's ranks are left
+out. That 17(a)(i) still binds a vessel who must also keep out of another's way
+is the pairwise reading; what the Rules, 2(b) among them, make of the conflict
+is [colregs#135](https://github.com/mark-brannan/colregs/issues/135)'s.
