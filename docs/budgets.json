@@ -3,6 +3,7 @@
   "lines": {
     "README.md": 200,
     "AGENTS.md": 80,
+    "research/alloy/README.md": 70,
     "research/conformance/README.md": 200,
     "research/conformance/findings/README.md": 100,
     "research/kinematics/README.md": 99,
@@ -10,6 +11,7 @@
     "research/multivessel/findings/README.md": 120,
     "research/rocq/README.md": 60,
     "research/tla/README.md": 120,
+    "research/tla/three-vessels/README.md": 70,
     "research/z3/README.md": 89,
     "docs/adr/0001-api-shape.md": 6,
     "docs/adr/0002-trace-and-rule2-departure-api.md": 6,

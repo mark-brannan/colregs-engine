@@ -1,0 +1,3003 @@
+{
+  "note": "Written by `npm run tla:traces`; README.md says how a state becomes a Situation. Do not edit by hand.",
+  "tlc": "tla2tools.jar v1.7.4, sha256 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "fixtures": [
+    {
+      "name": "base: NeverDrawnOut",
+      "run": "base",
+      "checks": ["NeverDrawnOut"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": false },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["a"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      }
+    },
+    {
+      "name": "base: NeverHeadOnDue",
+      "run": "base",
+      "checks": ["NeverHeadOnDue"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "head-on", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "sight",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "head-on", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "sight",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": "situation:head-on", "roles": { "self": null, "other": null } },
+          { "situation": "situation:head-on", "roles": { "self": null, "other": null } }
+        ],
+        "phases": []
+      }
+    },
+    {
+      "name": "base: NeverGiveWayDue",
+      "run": "base",
+      "checks": ["NeverGiveWayDue"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": true,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 1
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      }
+    },
+    {
+      "name": "base: NeverPhase2",
+      "run": "base",
+      "checks": ["NeverPhase2"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 1
+        },
+        {
+          "phase": { "a": 2, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 2
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "16", "at_s": 60 }
+        ]
+      },
+      "gap": "A Situation says whether the stand-on vessel is turning. It has no fact for the give-way vessel's non-compliance being apparent, for collision being past her avoiding alone, or for a turn begun before the role attached, which the Rule 17 phases of the spec read.",
+      "expect_when_modelled": {
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "16", "at_s": 60 },
+          { "subject": "self", "phase": "17(a)(ii)", "at_s": 180 }
+        ]
+      }
+    },
+    {
+      "name": "base: NeverPhase3",
+      "run": "base",
+      "checks": ["NeverPhase3"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 3, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      },
+      "gap": "A Situation says whether the stand-on vessel is turning. It has no fact for the give-way vessel's non-compliance being apparent, for collision being past her avoiding alone, or for a turn begun before the role attached, which the Rule 17 phases of the spec read.",
+      "expect_when_modelled": {
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 },
+          { "subject": "self", "phase": "17(b)", "at_s": 120 }
+        ]
+      }
+    },
+    {
+      "name": "base: NeverCloseQuarters19",
+      "run": "base",
+      "checks": ["NeverCloseQuarters19"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "fog",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "cq", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } }
+        ],
+        "phases": []
+      }
+    },
+    {
+      "name": "Q31-binding: Inv15aNotAhead",
+      "run": "Q31-binding",
+      "checks": ["Inv15aNotAhead", "Satisfiable"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 1
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "16", "at_s": 60 }
+        ]
+      }
+    },
+    {
+      "name": "Q31-binding: Inv17c",
+      "run": "Q31-binding",
+      "checks": ["Inv17c"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 1
+        },
+        {
+          "phase": { "a": 2, "b": 0 },
+          "reads": { "type": "crossing", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": true },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "cross", "by": ["b"] },
+          "age": 2
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 315 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 45 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:crossing",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "16", "at_s": 60 }
+        ]
+      },
+      "gap": "A Situation says whether the stand-on vessel is turning. It has no fact for the give-way vessel's non-compliance being apparent, for collision being past her avoiding alone, or for a turn begun before the role attached, which the Rule 17 phases of the spec read.",
+      "expect_when_modelled": {
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "16", "at_s": 60 },
+          { "subject": "self", "phase": "17(a)(ii)", "at_s": 180 }
+        ]
+      }
+    },
+    {
+      "name": "Q31-binding: Inv19d1",
+      "run": "Q31-binding",
+      "checks": ["Inv19d1"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "fog",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "fog",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "fog",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "cq", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "fog",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } }
+        ],
+        "phases": []
+      }
+    },
+    {
+      "name": "Q31-binding: Inv19d2",
+      "run": "Q31-binding",
+      "checks": ["Inv19d2"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "fog",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "cq", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": true,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": null, "roles": { "self": null, "other": null } }
+        ],
+        "phases": []
+      }
+    },
+    {
+      "name": "Q55-reset: Inv13d",
+      "run": "Q55-reset",
+      "checks": ["Inv13d"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "sight",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "fog",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "head-on", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": true },
+          "vis": "sight",
+          "geo": { "k": "head", "by": [] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 240,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 355 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          { "situation": "situation:head-on", "roles": { "self": null, "other": null } }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      }
+    },
+    {
+      "name": "Q55-reset: Inv13dDuty",
+      "run": "Q55-reset",
+      "checks": ["Inv13dDuty"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": false },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["a"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": false },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["a"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 1 },
+          "reads": { "type": "overtaking", "role": { "a": "give-way", "b": "stand-on" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": true, "b": false },
+          "due": false,
+          "ever": { "a": true, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": true, "b": false },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["a"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 180,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 240,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:give-way", "other": "role:stand-on" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 },
+          { "subject": "self", "phase": "13(d)", "at_s": 240 },
+          { "subject": "other", "phase": "17(a)(i)", "at_s": 240 }
+        ]
+      }
+    },
+    {
+      "name": "Q55-reset: Prop17PhasesMonotone",
+      "run": "Q55-reset",
+      "checks": ["Prop17PhasesMonotone"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "fog",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": false, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          { "situation": null, "roles": { "self": null, "other": null } }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      }
+    },
+    {
+      "name": "Q57-steady: Inv17a1",
+      "run": "Q57-steady",
+      "checks": ["Inv17a1"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": true, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 10 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(ii)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      },
+      "gap": "A Situation says whether the stand-on vessel is turning. It has no fact for the give-way vessel's non-compliance being apparent, for collision being past her avoiding alone, or for a turn begun before the role attached, which the Rule 17 phases of the spec read.",
+      "expect_when_modelled": {
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      }
+    },
+    {
+      "name": "trigger-perfect: Prop17a2TriggerLag",
+      "run": "trigger-perfect",
+      "checks": ["Prop17a2TriggerLag"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 1, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 2, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": true,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          },
+          {
+            "t_s": 120,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      },
+      "gap": "A Situation says whether the stand-on vessel is turning. It has no fact for the give-way vessel's non-compliance being apparent, for collision being past her avoiding alone, or for a turn begun before the role attached, which the Rule 17 phases of the spec read.",
+      "expect_when_modelled": {
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 },
+          { "subject": "self", "phase": "17(a)(ii)", "at_s": 120 }
+        ]
+      }
+    },
+    {
+      "name": "trigger-free: Inv17a2TriggerReal",
+      "run": "trigger-free",
+      "checks": ["Inv17a2TriggerReal", "Prop17a2TriggerLag"],
+      "states": [
+        {
+          "phase": { "a": 0, "b": 0 },
+          "reads": { "type": "none", "role": { "a": "none", "b": "none" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": false },
+          "due": false,
+          "ever": { "a": false, "b": false },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": false },
+          "vis": "sight",
+          "geo": { "k": "clear", "by": [] },
+          "age": 0
+        },
+        {
+          "phase": { "a": 2, "b": 0 },
+          "reads": { "type": "overtaking", "role": { "a": "stand-on", "b": "give-way" } },
+          "r19": { "a": "todo", "b": "todo" },
+          "stb": { "a": false, "b": false },
+          "acted": { "a": false, "b": false },
+          "hist": { "a": false, "b": true },
+          "due": false,
+          "ever": { "a": false, "b": true },
+          "settling": { "a": false, "b": false },
+          "admits": false,
+          "fwd": { "a": false, "b": true },
+          "vis": "sight",
+          "geo": { "k": "over", "by": ["b"] },
+          "age": 0
+        }
+      ],
+      "trace": {
+        "samples": [
+          {
+            "t_s": 0,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": false, "geo:tcpa_s": -60 }
+              }
+            }
+          },
+          {
+            "t_s": 60,
+            "situation": {
+              "self": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 190 },
+                "hist": { "hist:was_overtaking": false }
+              },
+              "other": {
+                "fact": {
+                  "fact:propulsion": "propulsion:power",
+                  "fact:activity": "activity:none",
+                  "fact:position": "position:underway",
+                  "fact:making_way": true
+                },
+                "kin": { "kin:rot_deg_min": 0 },
+                "geo": { "geo:rel_bearing_deg": 350 },
+                "hist": { "hist:was_overtaking": true }
+              },
+              "pair": {
+                "geo": { "geo:in_sight": true, "geo:risk_of_collision": true, "geo:tcpa_s": 600 }
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "samples": [
+          { "situation": null, "roles": { "self": null, "other": null } },
+          {
+            "situation": "situation:overtaking",
+            "roles": { "self": "role:stand-on", "other": "role:give-way" }
+          }
+        ],
+        "phases": [
+          { "subject": "self", "phase": "17(a)(i)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      },
+      "gap": "A Situation says whether the stand-on vessel is turning. It has no fact for the give-way vessel's non-compliance being apparent, for collision being past her avoiding alone, or for a turn begun before the role attached, which the Rule 17 phases of the spec read.",
+      "expect_when_modelled": {
+        "phases": [
+          { "subject": "self", "phase": "17(a)(ii)", "at_s": 60 },
+          { "subject": "other", "phase": "13(d)", "at_s": 60 }
+        ]
+      }
+    }
+  ]
+}

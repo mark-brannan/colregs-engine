@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "colregs-engine"
-version = "0.0.0"
+version = "0.1.14"
 description = "Evaluation engine for structured COLREGS 72 data, Python"
 readme = "README.md"
 license = "Apache-2.0"
@@ -19,6 +19,10 @@ Repository = "https://github.com/mark-brannan/colregs-engine"
 
 [tool.hatch.build.targets.wheel]
 packages = ["colregs_engine"]
+
+# The licence sits at the repository root; the wheel is built from the sdist.
+[tool.hatch.build.targets.sdist.force-include]
+"../LICENSE" = "LICENSE"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

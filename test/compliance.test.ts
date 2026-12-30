@@ -201,6 +201,44 @@ describe('evaluateCompliance', () => {
     expect(r.colregs.source).toBe('caller');
   });
 
+  it('reads only the conduct entries in force under the jurisdiction', () => {
+    const rule16 = {
+      id: '16',
+      jurisdiction: 'intl',
+      cite: '16',
+      category: 'category:conduct',
+      when: { 'pair:geo:risk_of_collision': true },
+      modality: 'modality:shall',
+      effect: { self: 'role:give-way', other: 'role:none' },
+    } as unknown as Entry;
+    const data = {
+      ...applicability,
+      entries: [
+        ...applicability.entries,
+        rule16,
+        { ...rule16, id: 'rule:test_inland', jurisdiction: 'us/inland' },
+      ],
+      suppressions: [
+        ...(applicability.suppressions ?? []),
+        { jurisdiction: 'us/inland', suppresses: '16' },
+      ],
+    } as unknown as ApplicabilityData;
+    const trace = { samples: [{ t_s: 0, situation: crossing }] };
+
+    for (const [opts, id] of [
+      [{ data }, '16'],
+      [{ data, jurisdiction: 'us/inland' }, 'rule:test_inland'],
+    ] as const) {
+      const r = evaluateCompliance(trace, opts);
+      expect(r.applied).toEqual([id]);
+      expect(r.verdicts.map((v) => v.id)).toEqual([id]);
+      expect(appliedComplianceEntries(trace, opts)).toEqual([id]);
+    }
+    expect(() => appliedComplianceEntries(trace, { jurisdiction: 'us/inlnad' })).toThrow(
+      /unknown jurisdiction/,
+    );
+  });
+
   it('rejects an empty trace', () => {
     expect(() => evaluateCompliance({ samples: [] })).toThrow(/must not be empty/);
   });

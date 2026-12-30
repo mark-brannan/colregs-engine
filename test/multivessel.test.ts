@@ -6,6 +6,7 @@ import { RESOLVED_DATA } from '../src/evaluate.js';
 import { classify, cycleKey, edgesOf, type Edge } from '../research/multivessel/classify.js';
 import {
   bearingIntervals,
+  isTriangle,
   readScene,
   vesselKinds,
   type Geometry,
@@ -134,6 +135,17 @@ describe('the scene space', () => {
       '112.5-247.5',
       '247.5-348.75',
       '348.75-360',
+    ]);
+  });
+
+  it('finds only real triangles, 8,945 of the 9,953 there are', () => {
+    const arcs = space.intervals;
+    expect(space.geometries.filter((g) => !isTriangle(arcs, g.signature))).toEqual([]);
+    const every = Array.from({ length: arcs.length ** 6 }, (_, n) =>
+      Array.from({ length: 6 }, (_, k) => Math.floor(n / arcs.length ** k) % arcs.length),
+    );
+    expect([space.geometries.length, every.filter((x) => isTriangle(arcs, x)).length]).toEqual([
+      8945, 9953,
     ]);
   });
 

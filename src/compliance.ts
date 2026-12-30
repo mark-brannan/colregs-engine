@@ -10,6 +10,8 @@ import {
   COLREGS_VERSION,
   RESOLVED_DATA,
   entryCategory,
+  DEFAULT_JURISDICTION,
+  jurisdictionEntries,
   type EvaluateOptions,
 } from './evaluate.js';
 import { evaluateCircumstances } from './circumstances.js';
@@ -96,8 +98,13 @@ function phaseAt(
   return ROLE_PHASE[role];
 }
 
-function conductEntries(entries: Entry[]): Entry[] {
-  return entries.filter((e) => entryCategory(e) === 'category:conduct');
+/** The conduct entries in force under `opts.jurisdiction` (default `intl`). */
+function conductEntries(opts: EvaluateOptions): Entry[] {
+  const inForce = jurisdictionEntries(
+    opts.data ?? RESOLVED_DATA,
+    opts.jurisdiction ?? DEFAULT_JURISDICTION,
+  );
+  return inForce.filter((e) => entryCategory(e) === 'category:conduct');
 }
 
 /** The subjects a conduct entry's effect addresses; an effect shape colregs
@@ -118,7 +125,7 @@ function subjectsOf(entry: Entry): SubjectKey[] {
 export function appliedComplianceEntries(trace: Trace, opts: EvaluateOptions = {}): RuleId[] {
   checkDataVersion(opts);
   validateTrace(trace);
-  const candidates = conductEntries((opts.data ?? RESOLVED_DATA).entries);
+  const candidates = conductEntries(opts);
   const flats = trace.samples.map((s) => flattenSituation(s.situation));
   return candidates
     .filter((e) => flats.some((flat) => situationMatches(e.when, flat)))
@@ -135,7 +142,6 @@ export function appliedComplianceEntries(trace: Trace, opts: EvaluateOptions = {
 export function evaluateCompliance(trace: Trace, opts: EvaluateOptions = {}): ComplianceEvaluation {
   checkDataVersion(opts);
   validateTrace(trace);
-  const data = opts.data ?? RESOLVED_DATA;
   const source: 'resolved' | 'caller' = opts.data ? 'caller' : 'resolved';
   const samples = trace.samples;
 
@@ -144,7 +150,7 @@ export function evaluateCompliance(trace: Trace, opts: EvaluateOptions = {}): Co
 
   const verdicts: ComplianceVerdict[] = [];
   const applied: RuleId[] = [];
-  for (const e of conductEntries(data.entries)) {
+  for (const e of conductEntries(opts)) {
     const at = flats.findIndex((flat) => situationMatches(e.when, flat));
     if (at < 0) continue;
     applied.push(e.id);

@@ -153,6 +153,47 @@ describe('evaluateCircumstances', () => {
     );
   });
 
+  it('reads only the entries in force under the jurisdiction', () => {
+    const crossing = fixture('crossing: self power-driven');
+    const intl = evaluateCircumstances(crossing);
+    const by = intl.roles.self[0].by;
+    const original = applicability.entries.find((e) => e.id === by)!;
+    const data: ApplicabilityData = {
+      ...applicability,
+      entries: [
+        ...applicability.entries,
+        { ...original, id: 'rule:test_inland', jurisdiction: 'us/inland' },
+      ],
+      suppressions: [
+        ...(applicability.suppressions ?? []),
+        { jurisdiction: 'us/inland', suppresses: by } as NonNullable<
+          ApplicabilityData['suppressions']
+        >[number],
+      ],
+    };
+
+    for (const opts of [{ data }, { data, jurisdiction: 'intl' }]) {
+      const r = evaluateCircumstances(crossing, opts);
+      expect(r.applied).toEqual(intl.applied);
+      expect(r.roles).toEqual(intl.roles);
+      expect(appliedCircumstancesEntries(crossing, opts)).toEqual(intl.applied);
+    }
+
+    const opts = { data, jurisdiction: 'us/inland' };
+    const inland = evaluateCircumstances(crossing, opts);
+    expect(inland.applied).toContain('rule:test_inland');
+    expect(inland.applied).not.toContain(by);
+    expect(inland.roles.self.map((r) => r.by)).toContain('rule:test_inland');
+    expect(inland.roles.self.map((r) => r.by)).not.toContain(by);
+    expect(appliedCircumstancesEntries(crossing, opts)).toEqual(inland.applied);
+    expect(() => evaluateCircumstances(crossing, { jurisdiction: 'us/inlnad' })).toThrow(
+      /unknown jurisdiction/,
+    );
+    expect(() => appliedCircumstancesEntries(crossing, { jurisdiction: 'us/inlnad' })).toThrow(
+      /unknown jurisdiction/,
+    );
+  });
+
   it('rejects a malformed situation rather than answering', () => {
     const bad = { self: { fact: { propulsion: 'power' } } } as unknown as Situation;
     expect(() => evaluateCircumstances(bad)).toThrow(/did you mean 'fact:propulsion'/);
