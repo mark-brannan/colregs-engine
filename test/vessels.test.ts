@@ -1,7 +1,7 @@
 // evaluateVessels on three-vessel cases: self and two others, placed by true
 // bearing and range from self, who heads 000. The crossing vessel's pair
-// facts are those of the situation fixture "crossing: self power-driven,
-// other fine on the starboard bow"; the third vessel is in sight with no
+// facts are those of the crossing situation fixture whose other vessel is
+// 40° on the starboard bow; the third vessel is in sight with no
 // risk of collision, so she lays no duty and only her place counts.
 import { describe, expect, it, vi } from 'vitest';
 import { evaluateCircumstances } from '../src/circumstances.js';
@@ -59,9 +59,9 @@ const crossing: Pair = {
 
 const noRisk: Pair = { geo: { 'geo:in_sight': true, 'geo:risk_of_collision': false } };
 
-/** Fine on the starboard bow, crossing right to left: self gives way. */
+/** 40° on the starboard bow, crossing right to left: self gives way. */
 const onStarboardBow = vessel(40, 3 * NM_IN_M, 300);
-/** Fine on the port bow, crossing left to right: self stands on. */
+/** 40° on the port bow, crossing left to right: self stands on. */
 const onPortBow = vessel(320, 3 * NM_IN_M, 60);
 
 describe('evaluateVessels', () => {
