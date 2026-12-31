@@ -1,6 +1,6 @@
-// One TLC pass over TwoVessel.tla, or over a module that extends it, for
-// run.ts and traces.ts. Each pass works in its own temporary directory, so
-// TLC's state files and trace modules never land in the tree.
+// One TLC pass over TwoVessel.tla or three-vessels/ThreeVessel.tla, or over a module that
+// extends one, for run.ts and traces.ts. Each pass works in its own temporary
+// directory, so TLC's state files and trace modules never land in the tree.
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -15,13 +15,17 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export type Readings = Record<'Q31' | 'Q55' | 'Q57' | 'Trigger', string>;
+export type Readings = Record<string, string>;
 export interface Run {
   name: string;
-  set: Partial<Readings>;
+  set: Readings;
   violated: string[];
 }
-export interface Expectations {
+/** What one spec is checked for: an expectations file, and the folder it is in. */
+export interface Model {
+  dir: string;
+  spec: string;
+  vessels: string[];
   tlc: string;
   base: Readings;
   invariants: string[];
@@ -30,23 +34,26 @@ export interface Expectations {
   runs: Run[];
 }
 
-export const HERE = dirname(fileURLToPath(import.meta.url));
-const SPEC = 'TwoVessel';
+const HERE = dirname(fileURLToPath(import.meta.url));
 export const RUN_TIMEOUT_MS = 203_000; // the slowest measured pass (`trigger-free`, 203 s); see README
 
-export const expectations = JSON.parse(
-  readFileSync(join(HERE, 'expectations.json'), 'utf8'),
-) as Expectations;
+const read = (dir: string): Model => ({
+  ...(JSON.parse(readFileSync(join(dir, 'expectations.json'), 'utf8')) as Omit<Model, 'dir'>),
+  dir,
+});
+export const twoVessels = read(HERE);
+export const threeVessels = read(join(HERE, 'three-vessels'));
+
 const jar = process.env.TLA2TOOLS ?? join(HERE, '.tools', 'tla2tools.jar');
 
-function config(readings: Readings, checks: string[], module: string): string {
+function config(model: Model, readings: Readings, checks: string[], module: string): string {
   const constants = Object.entries(readings).map(([k, v]) => `  ${k} = "${v}"`);
-  const invariants = checks.filter((c) => !expectations.properties.includes(c));
-  const properties = checks.filter((c) => expectations.properties.includes(c));
+  const invariants = checks.filter((c) => !model.properties.includes(c));
+  const properties = checks.filter((c) => model.properties.includes(c));
   return [
-    `SPECIFICATION ${module === SPEC ? 'Spec' : 'TraceSpec'}`,
+    `SPECIFICATION ${module === model.spec ? 'Spec' : 'TraceSpec'}`,
     'CONSTANTS',
-    '  V = {a, b}',
+    `  V = {${model.vessels.join(', ')}}`,
     ...constants,
     'SYMMETRY Mirror',
     ...(invariants.length ? ['INVARIANTS', ...invariants.map((i) => `  ${i}`)] : []),
@@ -65,18 +72,24 @@ export interface Outcome {
   log: string;
 }
 
-export function check(readings: Readings, checks: string[], module = SPEC): Outcome {
+export function check(
+  model: Model,
+  readings: Readings,
+  checks: string[],
+  module = model.spec,
+): Outcome {
   const dir = mkdtempSync(join(tmpdir(), 'tla-'));
   try {
-    for (const m of new Set([SPEC, module]))
-      copyFileSync(join(HERE, `${m}.tla`), join(dir, `${m}.tla`));
-    writeFileSync(join(dir, `${module}.cfg`), config(readings, checks, module));
+    for (const m of new Set([model.spec, module]))
+      copyFileSync(join(model.dir, `${m}.tla`), join(dir, `${m}.tla`));
+    writeFileSync(join(dir, `${module}.cfg`), config(model, readings, checks, module));
     const start = Date.now();
     const tlc = spawnSync(
       'java',
       [
         '-Xmx1g',
         '-XX:+UseParallelGC',
+        `-Djava.io.tmpdir=${dir}`, // where TLC unpacks its standard modules
         '-cp',
         jar,
         'tlc2.TLC',

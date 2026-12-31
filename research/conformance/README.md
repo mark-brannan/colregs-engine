@@ -121,12 +121,11 @@ through the reference evaluator rather than the engine. 53/53.
 ## What this does not check
 
 The conformance verdict is predicate-level: applied entries and their
-modalities. Display composition — `rel:includes`, `rel:in_lieu_of`, `one_of`
-resolution — has one implementation, so nothing compares it. colregs#14
-(27(f)/28's unconditional `rel:includes` of the Rule 23 running lights,
-which misfires at anchor) is therefore in no finding: both `when` clauses are
-correct. Catching it needs a second composition implementation, or the
-fixture colregs#14 asks for.
+modalities. Display composition (`rel:includes`, `rel:in_lieu_of`, `one_of`)
+has no reference reading; `npm run agree` checks it against each engine
+`agree.ts` lists, on one sample of both spaces, and fails on any difference
+in the whole answer (`--records=N` sizes it). A data misfire both read alike
+is still in no finding.
 
 ## Part B: the situation space
 
@@ -193,6 +192,7 @@ partial pass over the fact space won't reproduce most findings.
 - `enumerate-situation.ts`, `reference-encounter.ts`, `walk-encounter.ts` —
   the same three for Part B, plus the clusters.
 - `run.ts` — the CLI, the shard processes, and the register writer.
+- `agree.ts`, `answer.py` — the comparison between languages, and Python's side.
 - `traceability.ts` — cite resolution against `rules.json`.
 - `prose.ts` — renders a fact record or a situation as prose.
 - `findings/` — the generated register, plus the hand-maintained
