@@ -13,7 +13,7 @@ on:
     - cron: '0 6 * * 0'
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -294,6 +294,12 @@ jobs:
                   classes.append(cls)
           for key, value in totals.items():
               out.set(key, str(value))
+          for kind, noun in (("line", "lines"), ("branch", "branches")):
+              valid = totals[f"{noun}-valid"]
+              rate = str(round(totals[f"{noun}-covered"] / valid, 4) if valid else 1)
+              for element in (out, package):
+                  element.set(f"{kind}-rate", rate)
+                  element.set("complexity", "0")
           ET.ElementTree(out).write("coverage.xml")
           EOF
       - uses: actions/upload-artifact@v7.0.2
