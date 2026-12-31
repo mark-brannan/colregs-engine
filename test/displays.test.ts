@@ -662,3 +662,55 @@ describe('display order (engine-notes item 8)', () => {
     ]);
   });
 });
+
+describe('a chain of replaced entries (us/inland 24(f) over 24(f) over 24(e))', () => {
+  const towed = (rigidity: 'pushed_ahead' | 'alongside'): FactRecord => ({
+    'fact:activity': 'activity:being_towed',
+    'fact:tow_rigidity': `tow_rigidity:${rigidity}`,
+  });
+  const inland = (facts: FactRecord, data: ApplicabilityData = applicability) =>
+    evaluateSignals(facts, { data, jurisdiction: 'us/inland' }).displays.map((d) => d.entries);
+  const relink = (id: string, targets: string[]): ApplicabilityData => ({
+    ...applicability,
+    entries: applicability.entries.map(
+      (e): Entry => (e.id === id ? { ...e, 'rel:in_lieu_of': targets } : e),
+    ),
+  });
+
+  it.each(['pushed_ahead', 'alongside'] as const)('%s: the last replacement is shown', (r) => {
+    const id = r === 'pushed_ahead' ? 'rule:24f_i' : 'rule:24f_ii';
+    expect(inland(towed(r))).toEqual([[`${id}:special_flashing`]]);
+  });
+
+  it('a missing link ends the chain: the base entry is not replaced, and stays on', () => {
+    const data = {
+      ...applicability,
+      entries: applicability.entries.filter((e) => e.id !== 'rule:24f_i'),
+    };
+    expect(inland(towed('pushed_ahead'), data)).toEqual([
+      ['rule:24e', 'rule:24f_i:special_flashing'],
+    ]);
+  });
+
+  it.each(['as filed', 'reversed'])(
+    'a chain of alternatives stands in for nothing, data %s',
+    (order) => {
+      const links = ['rule:24f_i', 'rule:24f_i:special_flashing'];
+      const entries = applicability.entries.map(
+        (e): Entry => (links.includes(e.id) ? { ...e, modality: 'modality:may' } : e),
+      );
+      if (order === 'reversed') entries.reverse();
+      const found = inland(towed('pushed_ahead'), { ...applicability, entries });
+      expect(found.map((d) => d.join()).sort()).toEqual([
+        'rule:24e',
+        'rule:24e,rule:24f_i:special_flashing',
+        'rule:24f_i',
+      ]);
+    },
+  );
+
+  it('a cycle shows nothing and ends: no display', () => {
+    const data = relink('rule:24f_i', ['rule:24e', 'rule:24f_i:special_flashing']);
+    expect(inland(towed('pushed_ahead'), data)).toEqual([]);
+  });
+});

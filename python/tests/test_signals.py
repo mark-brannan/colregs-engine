@@ -159,3 +159,64 @@ def test_a_data_release_may_omit_what_its_schemas_leave_optional(tmp_path, monke
     result = minimal.evaluate({"self": {"fact": ANCHORED}}).signals
     assert "rule:30a" in result["applied"]
     assert result["provenance"]["known_omissions"] == []
+
+
+def towed(rigidity):
+    return {"fact:activity": "activity:being_towed", "fact:tow_rigidity": f"tow_rigidity:{rigidity}"}
+
+
+def inland_towed(rigidity):
+    found = signals(towed(rigidity), jurisdiction="us/inland")["displays"]
+    return [d["entries"] for d in found]
+
+
+@pytest.mark.parametrize(
+    "rigidity,entry",
+    [
+        ("pushed_ahead", "rule:24f_i:special_flashing"),
+        ("alongside", "rule:24f_ii:special_flashing"),
+    ],
+)
+def test_a_chain_of_replaced_entries_shows_the_last(rigidity, entry):
+    assert inland_towed(rigidity) == [[entry]]
+
+
+def relinked(monkeypatch, change):
+    """Runs the signals reading over the inland entries as `change` leaves them."""
+    engine = importlib.import_module("colregs_engine._signals")
+    entries = dict(engine.entries_in_force("us/inland"))
+    change(entries)
+    monkeypatch.setattr(engine, "entries_in_force", lambda jurisdiction: entries)
+
+
+def test_a_missing_link_ends_the_chain_and_the_base_stays_on(monkeypatch):
+    relinked(monkeypatch, lambda entries: entries.pop("rule:24f_i"))
+    assert inland_towed("pushed_ahead") == [["rule:24e", "rule:24f_i:special_flashing"]]
+
+
+@pytest.mark.parametrize("step", [1, -1], ids=["as filed", "reversed"])
+def test_a_chain_of_alternatives_stands_in_for_nothing(monkeypatch, step):
+    def make_optional(entries):
+        for id in ("rule:24f_i", "rule:24f_i:special_flashing"):
+            entries[id] = {**entries[id], "modality": "modality:may"}
+        reordered = list(entries.items())[::step]
+        entries.clear()
+        entries.update(reordered)
+
+    relinked(monkeypatch, make_optional)
+    assert sorted(inland_towed("pushed_ahead")) == [
+        ["rule:24e"],
+        ["rule:24e", "rule:24f_i:special_flashing"],
+        ["rule:24f_i"],
+    ]
+
+
+def test_a_cycle_of_replacements_shows_nothing(monkeypatch):
+    def close_the_loop(entries):
+        entries["rule:24f_i"] = {
+            **entries["rule:24f_i"],
+            "rel:in_lieu_of": ["rule:24e", "rule:24f_i:special_flashing"],
+        }
+
+    relinked(monkeypatch, close_the_loop)
+    assert inland_towed("pushed_ahead") == []

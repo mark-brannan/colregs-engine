@@ -243,7 +243,8 @@ class _Reading:
         excluded = {id for c in members.values() for id in c.excludes}
         if members.keys() & (replaced | excluded):
             return None
-        if any(c.id not in members and c.id not in replaced for c in required):
+        chained = _replaced_through(members.values(), {c.id: c for c in required})
+        if any(c.id not in members and c.id not in chained for c in required):
             return None
         for c in members.values():
             # 25(c) is "in addition to" 25(a): it needs that light present.
@@ -324,6 +325,23 @@ class _Reading:
             "categories": {id: category(self.entries[id]) for id in self.modalities},
             "provenance": provenance(("category:display",)),
         }
+
+
+def _replaced_through(members, links):
+    """The ids `members` stand in lieu of: what each replaces, and what each of
+    those replaces in turn. A chain passes through `links` only: an alternative
+    not shown replaces nothing."""
+    replaced = set()
+    queue = list(members)
+    # The queue grows as it is walked; `replaced` keeps a cycle from looping.
+    for c in queue:
+        for id in c.replaces:
+            if id in replaced:
+                continue
+            replaced.add(id)
+            if id in links:
+                queue.append(links[id])
+    return replaced
 
 
 def _tightness(a, b):

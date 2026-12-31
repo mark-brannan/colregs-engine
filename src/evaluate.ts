@@ -374,6 +374,24 @@ interface OneOfGroup {
   options: string[]; // node ids
 }
 
+/** The ids `members` stand in lieu of: what each replaces, and what each of
+ * those replaces in turn. A chain passes through `links` only: an alternative
+ * not shown replaces nothing. */
+function replacedThrough(members: Iterable<Node>, links: ReadonlyMap<string, Node>): Set<string> {
+  const replaced = new Set<string>();
+  const queue = [...members];
+  // The queue grows as it is walked; `replaced` keeps a cycle from looping.
+  for (const n of queue) {
+    for (const id of n.entry['rel:in_lieu_of'] ?? []) {
+      if (replaced.has(id)) continue;
+      replaced.add(id);
+      const link = links.get(id);
+      if (link) queue.push(link);
+    }
+  }
+  return replaced;
+}
+
 function displayLights(
   node: Node,
   facts: FactRecord,
@@ -910,6 +928,8 @@ export function evaluateSignals(facts: FactRecord, opts: EvaluateOptions = {}): 
     );
   }
 
+  const requiredById = new Map(required.map((n) => [n.id, n]));
+
   for (let combo = 0; combo < totalCombos; combo++) {
     let c = combo;
     const chosenBinaries: Node[] = [];
@@ -974,15 +994,10 @@ export function evaluateSignals(facts: FactRecord, opts: EvaluateOptions = {}): 
     }
     if (!valid) continue;
 
-    // Every required node must be present or replaced.
-    for (const n of required) {
-      if (members.has(n.id)) continue;
-      const replaced = [...members.values()].some((m) =>
-        (m.entry['rel:in_lieu_of'] ?? []).includes(n.id),
-      );
-      if (!replaced) valid = false;
-    }
-    if (!valid) continue;
+    // Every required node must be present or replaced, directly or through a
+    // chain of required nodes that starts at a present one.
+    const replaced = replacedThrough(members.values(), requiredById);
+    if (required.some((n) => !members.has(n.id) && !replaced.has(n.id))) continue;
 
     const lights: DisplayLight[] = [];
     const shapes: DisplayShape[] = [];
