@@ -240,6 +240,13 @@ jobs:
       pull-requests: read
     uses: mark-brannan/.github/.github/workflows/pr-title.yml@main
 
+  # The release notes are read by whoever takes the package, so a feat, fix or
+  # perf says in its description what changes for them, or `none`.
+  changelog-line:
+    permissions:
+      pull-requests: read
+    uses: mark-brannan/.github/.github/workflows/changelog-line.yml@main
+
   # A measurement, not a gate, so it stays out of ci-gate's needs. Writes the
   # sticky PR comment, hence pull-requests: write.
   complexity:
@@ -339,6 +346,7 @@ jobs:
         prose-budget,
         nonempty,
         pr-title,
+        changelog-line,
         adr-elsewhere,
       ]
     if: ${{ always() && github.event_name == 'pull_request' }}

@@ -1,0 +1,24 @@
+name: Refresh upstream
+
+# Moves the lockfile to the tip of colregs `main`, in a pull request that merges
+# itself when `ci-gate / gate` is green. src/generated/ is made from colregs'
+# schemas, so it is rebuilt in the same commit.
+
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    uses: mark-brannan/.github/.github/workflows/refresh-upstream.yml@main
+    with:
+      packages: colregs
+      regenerate: generate
+      generated: src/generated/
+    secrets:
+      RELEASE_PLEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_PLEASE_APP_CLIENT_ID }}
+      RELEASE_PLEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
