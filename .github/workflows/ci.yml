@@ -13,7 +13,8 @@ on:
     - cron: '0 6 * * 0'
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # A push to main gets its own group, so a later merge never cancels its coverage report.
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
