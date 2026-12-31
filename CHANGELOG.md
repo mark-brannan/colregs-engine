@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.15](https://github.com/mark-brannan/colregs-engine/compare/v0.1.14...v0.1.15) (2026-12-31)
+
+
+### Added
+
+* **python:** publish colregs_engine to PyPI ([#218](https://github.com/mark-brannan/colregs-engine/issues/218)) ([0022426](https://github.com/mark-brannan/colregs-engine/commit/0022426292a46d53e07866143608130cf6062bbd))
+* **python:** the appraisal reading of evaluate(circumstances) ([#210](https://github.com/mark-brannan/colregs-engine/issues/210)) ([d9ecc56](https://github.com/mark-brannan/colregs-engine/commit/d9ecc56dc83c56354db9e8b5d5068f3ebe295fbf))
+* **python:** the signals reading of evaluate(circumstances) ([#208](https://github.com/mark-brannan/colregs-engine/issues/208)) ([8c9371a](https://github.com/mark-brannan/colregs-engine/commit/8c9371a8837cceefb1ba6705726d932c4132fa08))
+* **research:** three vessels in TLA+, and the circular duty ([#225](https://github.com/mark-brannan/colregs-engine/issues/225)) ([c46087d](https://github.com/mark-brannan/colregs-engine/commit/c46087d6a5cdfcebc0ea842d2a69ab5c71b38ce2))
+* **research:** three-vessel sector model in Alloy ([#220](https://github.com/mark-brannan/colregs-engine/issues/220)) ([25fa13b](https://github.com/mark-brannan/colregs-engine/commit/25fa13b06ed62ebac783070ac411e80baca9dc7a))
+
+
+### Fixed
+
+* **circumstances:** read two-vessel entries by jurisdiction ([#215](https://github.com/mark-brannan/colregs-engine/issues/215)) ([f6ce740](https://github.com/mark-brannan/colregs-engine/commit/f6ce740293e1c9578cbca321581513bfdec4ef3b))
+* **evaluate:** throw on an unrecognized jurisdiction ([#207](https://github.com/mark-brannan/colregs-engine/issues/207)) ([077c3d6](https://github.com/mark-brannan/colregs-engine/commit/077c3d6be3492f803cf26c342d3c02b2f26bced7))
+
 ## [0.1.14](https://github.com/mark-brannan/colregs-engine/compare/v0.1.13...v0.1.14) (2026-12-20)
 
 
