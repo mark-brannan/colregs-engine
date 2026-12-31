@@ -108,7 +108,7 @@ jobs:
   # raise. A leg exits non-zero only on a conformance mismatch in its
   # slice; data findings are printed, not failed.
   conformance:
-    if: ${{ (github.event_name != 'pull_request') && github.event_name != 'push' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -133,7 +133,7 @@ jobs:
   # here and not in a leg. Fails on a register this run would rewrite;
   # the diff step catches anything else the harness touched.
   conformance-register:
-    if: ${{ (github.event_name != 'pull_request') && github.event_name != 'push' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     needs: conformance
     runs-on: ubuntu-latest
     timeout-minutes: 10
