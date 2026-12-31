@@ -65,7 +65,7 @@ jobs:
         with:
           python-version: '3.10'
       - run: pip install -e './python[test]' pytest-cov==7.1.0
-      - run: pytest -q --cov=colregs_engine --cov-report=xml:coverage-py.xml
+      - run: pytest -q --cov=colregs_engine --cov-branch --cov-report=xml:coverage-py.xml
         working-directory: python
       - uses: actions/upload-artifact@v7.0.2
         with:
