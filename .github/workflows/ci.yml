@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  # Only for the coverage report the pull requests' total is compared against.
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     # Weekly full conformance walk (Sunday 06:00 UTC); a pull_request runs
@@ -36,7 +39,14 @@ jobs:
       - run: npm run typecheck
       # No prose-budget engine on this runner; the prose-budget job below
       # is the gate for docs/budgets.json, so the local wrapper skips here.
-      - uses: mark-brannan/.github/.github/actions/npm-test-prose-fallback@main
+      - run: npm run coverage
+        env:
+          PROSE_BUDGET_ALLOW_MISSING_ENGINE: '1'
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-ts
+          path: coverage/cobertura-coverage.xml
+          retention-days: 90
       # tsconfig.build.json (declaration emit, src-only) is otherwise never
       # exercised: a declaration-emit-only error, or a bad import specifier in
       # the emitted ESM, would pass typecheck and tests and break consumers.
@@ -53,9 +63,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.10'
-      - run: pip install -e './python[test]'
-      - run: pytest -q
+      - run: pip install -e './python[test]' pytest-cov==7.1.0
+      - run: pytest -q --cov=colregs_engine --cov-report=xml:coverage-py.xml
         working-directory: python
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-py
+          path: python/coverage-py.xml
+          retention-days: 90
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -93,7 +108,7 @@ jobs:
   # raise. A leg exits non-zero only on a conformance mismatch in its
   # slice; data findings are printed, not failed.
   conformance:
-    if: github.event_name != 'pull_request'
+    if: ${{ (github.event_name != 'pull_request') && github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -118,7 +133,7 @@ jobs:
   # here and not in a leg. Fails on a register this run would rewrite;
   # the diff step catches anything else the harness touched.
   conformance-register:
-    if: github.event_name != 'pull_request'
+    if: ${{ (github.event_name != 'pull_request') && github.event_name != 'push' }}
     needs: conformance
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -152,6 +167,7 @@ jobs:
   # Reading a failure: every red step prints one ::error:: line naming its
   # cause -- the mirror (rerun), coqc rejecting the file, or an assumption.
   partition-proof:
+    if: github.event_name != 'push'
     # Pinned to the codename the cache key names; bump both together.
     runs-on: ubuntu-24.04
     timeout-minutes: 6
@@ -205,17 +221,20 @@ jobs:
   # Prose budgets (docs/budgets.json) through the shared prose-budget engine
   # in mark-brannan/dotfiles; test/docs.test.ts runs the same engine locally.
   prose-budget:
+    if: github.event_name != 'push'
     uses: mark-brannan/.github/.github/workflows/prose-budget.yml@main
 
   # Refuses to call an empty PR green: a branch whose tree equals its base at
   # the merge base (a stray commit reverted it) merges cleanly and lands
   # nothing. Listed in ci-gate's needs, so it needs no ruleset entry.
   nonempty:
+    if: github.event_name != 'push'
     uses: mark-brannan/.github/.github/workflows/nonempty-diff.yml@main
 
   # The squash title is the commit release-please reads, so it carries a
   # type: `fix(area): ...`, not `area: ...`.
   pr-title:
+    if: github.event_name != 'push'
     permissions:
       pull-requests: read
     uses: mark-brannan/.github/.github/workflows/pr-title.yml@main
@@ -223,6 +242,7 @@ jobs:
   # A measurement, not a gate, so it stays out of ci-gate's needs. Writes the
   # sticky PR comment, hence pull-requests: write.
   complexity:
+    if: github.event_name != 'push'
     permissions:
       contents: read
       pull-requests: write
@@ -235,7 +255,64 @@ jobs:
   # the clash is noticed. Listed in ci-gate's needs, so it needs no ruleset
   # entry.
   adr-elsewhere:
+    if: github.event_name != 'push'
     uses: mark-brannan/.github/.github/workflows/adr-elsewhere.yml@main
+
+  # One Cobertura report from the TypeScript and Python runs, for `coverage`.
+  # On main too: main's report at a PR's merge base is what the total's delta is measured against.
+  coverage-report:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [test, python]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: coverage-ts
+          path: ts
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: coverage-py
+          path: py
+      - name: Merge the two reports
+        run: |
+          python3 - <<'EOF'
+          import os, xml.etree.ElementTree as ET
+          root = os.environ["GITHUB_WORKSPACE"]
+          out = ET.Element("coverage")
+          ET.SubElement(ET.SubElement(out, "sources"), "source").text = "."
+          package = ET.SubElement(ET.SubElement(out, "packages"), "package", name="all")
+          classes = ET.SubElement(package, "classes")
+          totals = dict.fromkeys(["lines-valid", "lines-covered", "branches-valid", "branches-covered"], 0)
+          for path in ("ts/cobertura-coverage.xml", "py/coverage-py.xml"):
+              report = ET.parse(path).getroot()
+              source = report.findtext("sources/source")
+              for key in totals:
+                  totals[key] += int(report.get(key, 0))
+              for cls in report.iter("class"):
+                  cls.set("filename", os.path.relpath(os.path.join(source, cls.get("filename")), root))
+                  classes.append(cls)
+          for key, value in totals.items():
+              out.set(key, str(value))
+          ET.ElementTree(out).write("coverage.xml")
+          EOF
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 90
+
+  # Of the lines a pull request changes, the share the tests hit; the total's
+  # move against main's report at the merge base. A measurement, not a gate,
+  # so it stays out of ci-gate's needs.
+  coverage:
+    needs: coverage-report
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: mark-brannan/.github/.github/workflows/coverage.yml@main
 
   # The single required status check, shared across repositories: the
   # `gate` job of mark-brannan/.github's reusable ci-gate workflow, which fails
